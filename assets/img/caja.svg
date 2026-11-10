@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <polygon points="60,14 108,36 60,58 12,36" fill="#DDB27A" stroke="#4A2C17" stroke-width="3"/>
+  <polygon points="12,36 60,58 60,108 12,86" fill="#C9935A" stroke="#4A2C17" stroke-width="3"/>
+  <polygon points="108,36 60,58 60,108 108,86" fill="#B57E45" stroke="#4A2C17" stroke-width="3"/>
+  <polygon points="36,25 84,47 84,62 36,40" fill="#F3E6C8" opacity=".7"/>
+  <text x="84" y="84" font-family="Arial" font-size="13" font-weight="bold" text-anchor="middle" fill="#4A2C17">360</text>
+</svg>

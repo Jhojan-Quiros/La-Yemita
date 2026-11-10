@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contacto | Distribuidora La Yemita</title>
+    <meta name="description" content="Solicita tu pedido o cotización a Distribuidora La Yemita.">
+    <link rel="icon" href="./assets/img/logo.svg" type="image/svg+xml">
+    <!-- Fuentes de Google -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Hoja de estilos propia -->
+    <link rel="stylesheet" href="./assets/css/estilos.css">
+</head>
+<body>
+
+    <!-- ========== ENCABEZADO Y MENÚ (HU 02) ========== -->
+    <header class="encabezado">
+        <div class="contenedor">
+            <!-- HU 02 / Escenario 2: el logo regresa al inicio -->
+            <a href="index.html" class="logo">
+                <img src="./assets/img/logo.svg" alt="Logo de La Yemita">
+                <span class="logo-texto">Distribuidora <strong>La Yemita</strong></span>
+            </a>
+
+            <!-- HU 02 / Escenario 3: botón para celular -->
+            <button id="btnMenu" class="btn-menu" aria-expanded="false" aria-controls="menuPrincipal">☰ Menú</button>
+
+            <nav id="menuPrincipal" class="menu" aria-label="Menú principal">
+                <ul>
+                    <li><a href="index.html">Inicio</a></li>
+                    <li><a href="acerca.html">Acerca de</a></li>
+                    <li><a href="productos.html">Productos y servicios</a></li>
+                    <li><a href="contacto.html" class="menu-contacto">Contacto</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- ========== ENCABEZADO DE LA PÁGINA ========== -->
+        <section class="banner">
+            <div class="contenedor">
+                <p class="migas"><a href="index.html">Inicio</a> › Contacto</p>
+                <h1>Contáctanos</h1>
+                <p>Pide tu cotización, haz un pedido o resuelve tus dudas. Respondemos en un máximo de 24 horas hábiles.</p>
+            </div>
+        </section>
+
+        <!-- ========== FORMULARIO (HU 06, HU 07, HU 08) ========== -->
+        <section class="seccion">
+            <div class="contenedor">
+                <div class="contacto-grid">
+
+                    <div class="tarjeta formulario">
+                        <h2>Envíanos un mensaje</h2>
+
+                        <!-- Mensajes que se muestran con jQuery (contacto.js) -->
+                        <div id="mensajeExito" class="mensaje-exito" role="status"></div>
+                        <div id="avisoProducto" class="mensaje-aviso"></div>
+
+                        <form id="formContacto" action="#" method="post">
+                            <div class="campo">
+                                <label for="nombre">Nombre completo <span>*</span></label>
+                                <input type="text" id="nombre" name="nombre" placeholder="Ej.: María Rodríguez" required minlength="3">
+                            </div>
+
+                            <div class="campo">
+                                <label for="correo">Correo electrónico <span>*</span></label>
+                                <input type="email" id="correo" name="correo" placeholder="nombre@correo.com" required>
+                            </div>
+
+                            <div class="campo">
+                                <label for="telefono">Teléfono (opcional)</label>
+                                <input type="tel" id="telefono" name="telefono" placeholder="8888-8888">
+                            </div>
+
+                            <!-- HU 08 / Escenario 1: tipos de consulta -->
+                            <div class="campo">
+                                <label for="tipoConsulta">Tipo de consulta <span>*</span></label>
+                                <select id="tipoConsulta" name="tipoConsulta" required>
+                                    <option value="">Selecciona una opción</option>
+                                    <option value="general">Consulta general</option>
+                                    <option value="pedido">Hacer un pedido</option>
+                                    <option value="mayoreo">Cotización al por mayor</option>
+                                    <option value="cobertura">Cobertura de entrega</option>
+                                    <option value="reclamo">Reclamo o sugerencia</option>
+                                </select>
+                            </div>
+
+                            <div class="campo">
+                                <label for="mensaje">Mensaje <span>*</span></label>
+                                <textarea id="mensaje" name="mensaje" placeholder="Cuéntanos qué necesitas: producto, cantidad, zona de entrega..." required minlength="10"></textarea>
+                            </div>
+
+                            <label class="campo-check">
+                                <input type="checkbox" id="acepto" name="acepto" required>
+                                <span>Acepto que La Yemita use mis datos para responder esta solicitud. *</span>
+                            </label>
+
+                            <button type="submit" class="btn btn-verde">Enviar mensaje</button>
+                        </form>
+                    </div>
+
+                    <!-- Panel informativo con los tipos de consulta -->
+                    <aside class="tarjeta">
+                        <h3>¿En qué te podemos ayudar?</h3>
+                        <ul class="tipos-consulta">
+                            <li>🛒 <strong>Hacer un pedido</strong> para tu hogar.</li>
+                            <li>🏪 <strong>Cotización al por mayor</strong> para tu negocio.</li>
+                            <li>🚚 <strong>Cobertura de entrega</strong> en tu zona.</li>
+                            <li>💬 <strong>Consulta general</strong>, reclamo o sugerencia.</li>
+                        </ul>
+                        <p class="nota">¿Aún no eliges? <a href="productos.html">Revisa el catálogo</a>.</p>
+                    </aside>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========== PIE DE PÁGINA ========== -->
+    <footer class="pie">
+        <div class="contenedor">
+            <div class="pie-grid">
+                <div>
+                    <h4>Distribuidora La Yemita</h4>
+                    <p>Huevos frescos para hogares y comercios. Calidad y puntualidad en cada entrega.</p>
+                </div>
+                <div>
+                    <h4>Navegación</h4>
+                    <ul>
+                        <li><a href="index.html">Inicio</a></li>
+                        <li><a href="acerca.html">Acerca de</a></li>
+                        <li><a href="productos.html">Productos y servicios</a></li>
+                        <li><a href="contacto.html">Contacto</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Proyecto</h4>
+                    <ul>
+                        <li>Ambientes Web Cliente/Servidor</li>
+                        <li>Avance: HU 01 a HU 08</li>
+                    </ul>
+                </div>
+            </div>
+            <p class="pie-copy">© <span id="anio">2026</span> Distribuidora La Yemita. Prototipo con fines académicos.</p>
+        </div>
+    </footer>
+
+    <!-- jQuery y scripts propios -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="./assets/js/general.js"></script>
+    <script src="./assets/js/contacto.js"></script>
+</body>
+</html>

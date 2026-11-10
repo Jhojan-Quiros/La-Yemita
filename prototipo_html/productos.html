@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productos y servicios | Distribuidora La Yemita</title>
+    <meta name="description" content="Catálogo de huevos y servicios de distribución de La Yemita.">
+    <link rel="icon" href="./assets/img/logo.svg" type="image/svg+xml">
+    <!-- Fuentes de Google -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Hoja de estilos propia -->
+    <link rel="stylesheet" href="./assets/css/estilos.css">
+</head>
+<body>
+
+    <!-- ========== ENCABEZADO Y MENÚ (HU 02) ========== -->
+    <header class="encabezado">
+        <div class="contenedor">
+            <!-- HU 02 / Escenario 2: el logo regresa al inicio -->
+            <a href="index.html" class="logo">
+                <img src="./assets/img/logo.svg" alt="Logo de La Yemita">
+                <span class="logo-texto">Distribuidora <strong>La Yemita</strong></span>
+            </a>
+
+            <!-- HU 02 / Escenario 3: botón para celular -->
+            <button id="btnMenu" class="btn-menu" aria-expanded="false" aria-controls="menuPrincipal">☰ Menú</button>
+
+            <nav id="menuPrincipal" class="menu" aria-label="Menú principal">
+                <ul>
+                    <li><a href="index.html">Inicio</a></li>
+                    <li><a href="acerca.html">Acerca de</a></li>
+                    <li><a href="productos.html">Productos y servicios</a></li>
+                    <li><a href="contacto.html" class="menu-contacto">Contacto</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- ========== ENCABEZADO DE LA PÁGINA ========== -->
+        <section class="banner">
+            <div class="contenedor">
+                <p class="migas"><a href="index.html">Inicio</a> › Productos y servicios</p>
+                <h1>Productos y servicios</h1>
+                <p>Huevo fresco en distintos tamaños y presentaciones, con entrega a domicilio y precios especiales para mayoreo.</p>
+            </div>
+        </section>
+
+        <!-- ========== CATÁLOGO (HU 04, HU 05, HU 06) ========== -->
+        <section class="seccion">
+            <div class="contenedor">
+                <div class="titulo-seccion">
+                    <p class="etiqueta">Catálogo</p>
+                    <h2>Nuestros huevos</h2>
+                    <!-- El contador se actualiza con jQuery (productos.js) -->
+                    <p>Filtra por tipo de cliente para encontrar la presentación que necesitas. <span id="contador" aria-live="polite">6 productos</span></p>
+                </div>
+
+                <!-- HU 05: botones de filtro -->
+                <div class="filtros">
+                    <button class="filtro activo" data-filtro="todos" aria-pressed="true">Todos</button>
+                    <button class="filtro" data-filtro="hogar" aria-pressed="false">Para el hogar</button>
+                    <button class="filtro" data-filtro="negocio" aria-pressed="false">Para negocios</button>
+                    <button class="filtro" data-filtro="mayoreo" aria-pressed="false">Mayoreo</button>
+                </div>
+
+                <!-- HU 04: seis productos con nombre, descripción, especificaciones y precio -->
+                <div class="grid-3" id="catalogo">
+                    <article class="producto" data-categoria="hogar">
+                        <div class="producto-imagen"><img src="./assets/img/huevo.svg" alt="Huevo mediano"></div>
+                        <div class="producto-cuerpo">
+                            <span class="categoria">Hogar</span>
+                            <h3>Huevo mediano</h3>
+                            <p class="producto-desc">Práctico para el consumo diario y recetas sencillas.</p>
+                            <ul class="especificaciones">
+                                <li>Presentación: cartón de 30 unidades</li>
+                                <li>Peso aprox.: 53–63 g por huevo</li>
+                                <li>Uso: desayunos, meriendas</li>
+                            </ul>
+                            <p class="precio">₡ 3 500 <small>por cartón (precio de ejemplo)</small></p>
+                            <a href="contacto.html" class="btn btn-verde btn-bloque btn-producto" data-tipo="pedido">Pedir este producto</a>
+                        </div>
+                    </article>
+                    <article class="producto" data-categoria="hogar">
+                        <div class="producto-imagen"><img src="./assets/img/huevo.svg" alt="Huevo grande"></div>
+                        <div class="producto-cuerpo">
+                            <span class="categoria">Hogar</span>
+                            <h3>Huevo grande</h3>
+                            <p class="producto-desc">El más pedido por las familias: buen tamaño y rendimiento.</p>
+                            <ul class="especificaciones">
+                                <li>Presentación: cartón de 30 unidades</li>
+                                <li>Peso aprox.: 63–73 g por huevo</li>
+                                <li>Uso: cocina diaria y repostería</li>
+                            </ul>
+                            <p class="precio">₡ 3 900 <small>por cartón (precio de ejemplo)</small></p>
+                            <a href="contacto.html" class="btn btn-verde btn-bloque btn-producto" data-tipo="pedido">Pedir este producto</a>
+                        </div>
+                    </article>
+                    <article class="producto" data-categoria="hogar">
+                        <div class="producto-imagen"><img src="./assets/img/docena.svg" alt="Docena de huevo grande"></div>
+                        <div class="producto-cuerpo">
+                            <span class="categoria">Hogar</span>
+                            <h3>Docena de huevo grande</h3>
+                            <p class="producto-desc">Cantidad justa para compras pequeñas o para probar el producto.</p>
+                            <ul class="especificaciones">
+                                <li>Presentación: estuche de 12 unidades</li>
+                                <li>Peso aprox.: 63–73 g por huevo</li>
+                                <li>Uso: hogares pequeños</li>
+                            </ul>
+                            <p class="precio">₡ 1 600 <small>por docena (precio de ejemplo)</small></p>
+                            <a href="contacto.html" class="btn btn-verde btn-bloque btn-producto" data-tipo="pedido">Pedir este producto</a>
+                        </div>
+                    </article>
+                    <article class="producto" data-categoria="negocio">
+                        <div class="producto-imagen"><img src="./assets/img/sarten.svg" alt="Huevo extra grande"></div>
+                        <div class="producto-cuerpo">
+                            <span class="categoria">Negocio</span>
+                            <h3>Huevo extra grande</h3>
+                            <p class="producto-desc">Mayor rendimiento en cocina para sodas y panaderías.</p>
+                            <ul class="especificaciones">
+                                <li>Presentación: cartón de 30 unidades</li>
+                                <li>Peso aprox.: 73–83 g por huevo</li>
+                                <li>Uso: soda, restaurante, panadería</li>
+                            </ul>
+                            <p class="precio">₡ 4 300 <small>por cartón (precio de ejemplo)</small></p>
+                            <a href="contacto.html" class="btn btn-verde btn-bloque btn-producto" data-tipo="mayoreo">Solicitar cotización</a>
+                        </div>
+                    </article>
+                    <article class="producto" data-categoria="negocio">
+                        <div class="producto-imagen"><img src="./assets/img/plato.svg" alt="Huevo jumbo"></div>
+                        <div class="producto-cuerpo">
+                            <span class="categoria">Negocio</span>
+                            <h3>Huevo jumbo</h3>
+                            <p class="producto-desc">El tamaño más grande, ideal para platillos de presentación.</p>
+                            <ul class="especificaciones">
+                                <li>Presentación: cartón de 30 unidades</li>
+                                <li>Peso aprox.: más de 83 g por huevo</li>
+                                <li>Uso: restaurantes y hoteles</li>
+                            </ul>
+                            <p class="precio">₡ 4 800 <small>por cartón (precio de ejemplo)</small></p>
+                            <a href="contacto.html" class="btn btn-verde btn-bloque btn-producto" data-tipo="mayoreo">Solicitar cotización</a>
+                        </div>
+                    </article>
+                    <article class="producto" data-categoria="mayoreo">
+                        <div class="producto-imagen"><img src="./assets/img/caja.svg" alt="Caja de 360 huevos"></div>
+                        <div class="producto-cuerpo">
+                            <span class="categoria">Mayoreo</span>
+                            <h3>Caja de 360 huevos</h3>
+                            <p class="producto-desc">Abastecimiento por volumen con precio preferencial.</p>
+                            <ul class="especificaciones">
+                                <li>Presentación: caja con 12 cartones de 30</li>
+                                <li>Tamaño a elegir: grande o extra grande</li>
+                                <li>Uso: comercios y distribución</li>
+                            </ul>
+                            <p class="precio">Cotizar <small>según volumen y frecuencia</small></p>
+                            <a href="contacto.html" class="btn btn-verde btn-bloque btn-producto" data-tipo="mayoreo">Solicitar cotización</a>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- HU 04 / Escenario 3 -->
+                <p class="nota">Precios y pesos son de ejemplo para el prototipo y deben ser confirmados por la empresa.</p>
+            </div>
+        </section>
+
+        <!-- ========== SERVICIOS (HU 07 / Escenario 1) ========== -->
+        <section class="seccion seccion-beige">
+            <div class="contenedor">
+                <div class="titulo-seccion">
+                    <p class="etiqueta">Servicios</p>
+                    <h2>Más que huevos: un servicio completo</h2>
+                </div>
+                <div class="grid-2">
+                    <article class="tarjeta">
+                        <div class="icono">🚚</div>
+                        <h3>Entrega a domicilio</h3>
+                        <p>Llevamos tu pedido a casa u oficina en las zonas de cobertura. Coordinamos el día y la franja horaria.</p>
+                    </article>
+                    <article class="tarjeta">
+                        <div class="icono">🔁</div>
+                        <h3>Pedidos recurrentes</h3>
+                        <p>Programa entregas semanales o quincenales para no quedarte sin producto.</p>
+                    </article>
+                    <article class="tarjeta">
+                        <div class="icono">🏪</div>
+                        <h3>Venta al por mayor</h3>
+                        <p>Precios especiales para restaurantes, panaderías, hoteles y pulperías según volumen.</p>
+                    </article>
+                    <article class="tarjeta">
+                        <div class="icono">📝</div>
+                        <h3>Cotizaciones a la medida</h3>
+                        <p>Cuéntanos qué necesitas y recibe una propuesta en un máximo de 24 horas hábiles.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== LLAMADO A LA ACCIÓN (HU 07 / Escenario 2) ========== -->
+        <section class="cta">
+            <div class="contenedor">
+                <h2>¿No encuentras lo que buscas?</h2>
+                <p>Escríbenos y armamos una propuesta para tu hogar o negocio.</p>
+                <a href="contacto.html?tipo=mayoreo" class="btn btn-amarillo">Solicitar cotización</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========== PIE DE PÁGINA ========== -->
+    <footer class="pie">
+        <div class="contenedor">
+            <div class="pie-grid">
+                <div>
+                    <h4>Distribuidora La Yemita</h4>
+                    <p>Huevos frescos para hogares y comercios. Calidad y puntualidad en cada entrega.</p>
+                </div>
+                <div>
+                    <h4>Navegación</h4>
+                    <ul>
+                        <li><a href="index.html">Inicio</a></li>
+                        <li><a href="acerca.html">Acerca de</a></li>
+                        <li><a href="productos.html">Productos y servicios</a></li>
+                        <li><a href="contacto.html">Contacto</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Proyecto</h4>
+                    <ul>
+                        <li>Ambientes Web Cliente/Servidor</li>
+                        <li>Avance: HU 01 a HU 08</li>
+                    </ul>
+                </div>
+            </div>
+            <p class="pie-copy">© <span id="anio">2026</span> Distribuidora La Yemita. Prototipo con fines académicos.</p>
+        </div>
+    </footer>
+
+    <!-- jQuery y scripts propios -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="./assets/js/general.js"></script>
+    <script src="./assets/js/productos.js"></script>
+</body>
+</html>

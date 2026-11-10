@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio | Distribuidora La Yemita</title>
+    <meta name="description" content="Distribuidora La Yemita: huevos frescos para hogares, restaurantes, panaderías y pulperías.">
+    <link rel="icon" href="./assets/img/logo.svg" type="image/svg+xml">
+    <!-- Fuentes de Google -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Hoja de estilos propia -->
+    <link rel="stylesheet" href="./assets/css/estilos.css">
+</head>
+<body>
+
+    <!-- ========== ENCABEZADO Y MENÚ (HU 02) ========== -->
+    <header class="encabezado">
+        <div class="contenedor">
+            <!-- HU 02 / Escenario 2: el logo regresa al inicio -->
+            <a href="index.html" class="logo">
+                <img src="./assets/img/logo.svg" alt="Logo de La Yemita">
+                <span class="logo-texto">Distribuidora <strong>La Yemita</strong></span>
+            </a>
+
+            <!-- HU 02 / Escenario 3: botón para celular -->
+            <button id="btnMenu" class="btn-menu" aria-expanded="false" aria-controls="menuPrincipal">☰ Menú</button>
+
+            <nav id="menuPrincipal" class="menu" aria-label="Menú principal">
+                <ul>
+                    <li><a href="index.html">Inicio</a></li>
+                    <li><a href="acerca.html">Acerca de</a></li>
+                    <li><a href="productos.html">Productos y servicios</a></li>
+                    <li><a href="contacto.html" class="menu-contacto">Contacto</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- ========== HERO: PROPUESTA DE VALOR (HU 01 / Escenario 1) ========== -->
+        <section class="hero">
+            <div class="contenedor">
+                <div class="hero-texto">
+                    <p class="etiqueta">Frescura que llega a tu mesa</p>
+                    <h1>Huevos frescos, entregados a tiempo.</h1>
+                    <p>Distribuimos huevo de calidad para hogares, restaurantes, panaderías y pulperías.
+                       Elige tu tamaño, tu presentación y recíbelo donde lo necesites.</p>
+                    <div class="hero-botones">
+                        <!-- HU 01 / Escenario 3: ir al catálogo -->
+                        <a href="productos.html" class="btn btn-amarillo">Ver productos</a>
+                        <a href="contacto.html?tipo=mayoreo" class="btn btn-borde">Solicitar cotización</a>
+                    </div>
+                </div>
+                <div class="hero-imagen">
+                    <img src="./assets/img/huevos-hero.svg" alt="Ilustración de tres huevos frescos">
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== BENEFICIOS (HU 01 / Escenario 2) ========== -->
+        <section class="seccion">
+            <div class="contenedor">
+                <div class="titulo-seccion">
+                    <p class="etiqueta">¿Por qué La Yemita?</p>
+                    <h2>Un proveedor en el que puedes confiar</h2>
+                    <p>Cuidamos cada paso, desde la granja hasta tu puerta.</p>
+                </div>
+
+                <div class="grid-3">
+                    <article class="tarjeta">
+                        <div class="icono">🥚</div>
+                        <h3>Frescura garantizada</h3>
+                        <p>Rotación constante de inventario y almacenamiento adecuado para que cada huevo llegue en su mejor punto.</p>
+                    </article>
+                    <article class="tarjeta">
+                        <div class="icono">🚚</div>
+                        <h3>Entrega puntual</h3>
+                        <p>Rutas programadas a domicilio y a comercios, con pedidos recurrentes semanales o quincenales.</p>
+                    </article>
+                    <article class="tarjeta">
+                        <div class="icono">💼</div>
+                        <h3>Precios para mayoreo</h3>
+                        <p>Cotizaciones a la medida para restaurantes, panaderías, hoteles y pulperías.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== PRODUCTOS DESTACADOS ========== -->
+        <section class="seccion seccion-beige">
+            <div class="contenedor">
+                <div class="titulo-seccion">
+                    <p class="etiqueta">Productos destacados</p>
+                    <h2>Elige el huevo ideal para cada necesidad</h2>
+                </div>
+
+                <div class="grid-3">
+                    <article class="producto">
+                        <div class="producto-imagen"><img src="./assets/img/huevo.svg" alt="Huevo grande"></div>
+                        <div class="producto-cuerpo">
+                            <span class="categoria">Hogar</span>
+                            <h3>Huevo grande</h3>
+                            <p class="producto-desc">El favorito de las familias para el desayuno y la repostería diaria.</p>
+                            <a href="productos.html" class="btn btn-verde btn-bloque">Ver presentaciones</a>
+                        </div>
+                    </article>
+                    <article class="producto">
+                        <div class="producto-imagen"><img src="./assets/img/sarten.svg" alt="Huevo en sartén"></div>
+                        <div class="producto-cuerpo">
+                            <span class="categoria">Negocio</span>
+                            <h3>Huevo extra grande</h3>
+                            <p class="producto-desc">Rinde más en cocina: ideal para soda, restaurante y panadería.</p>
+                            <a href="productos.html" class="btn btn-verde btn-bloque">Ver presentaciones</a>
+                        </div>
+                    </article>
+                    <article class="producto">
+                        <div class="producto-imagen"><img src="./assets/img/caja.svg" alt="Caja de 360 huevos"></div>
+                        <div class="producto-cuerpo">
+                            <span class="categoria">Mayoreo</span>
+                            <h3>Caja de 360 huevos</h3>
+                            <p class="producto-desc">Volumen para comercios que necesitan abastecimiento constante.</p>
+                            <a href="contacto.html?tipo=mayoreo&amp;producto=Caja%20de%20360%20huevos" class="btn btn-verde btn-bloque">Cotizar</a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== PASOS PARA PEDIR ========== -->
+        <section class="seccion">
+            <div class="contenedor">
+                <div class="titulo-seccion">
+                    <p class="etiqueta">Así de fácil</p>
+                    <h2>Tu pedido en tres pasos</h2>
+                </div>
+                <div class="grid-3">
+                    <div class="paso">
+                        <div class="numero">1</div>
+                        <h3>Explora</h3>
+                        <p>Revisa el catálogo y escoge tamaño y presentación.</p>
+                    </div>
+                    <div class="paso">
+                        <div class="numero">2</div>
+                        <h3>Contáctanos</h3>
+                        <p>Escríbenos por el formulario de contacto.</p>
+                    </div>
+                    <div class="paso">
+                        <div class="numero">3</div>
+                        <h3>Recibe</h3>
+                        <p>Coordinamos la entrega en tu zona, en el horario acordado.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== LLAMADO A LA ACCIÓN ========== -->
+        <section class="cta">
+            <div class="contenedor">
+                <h2>¿Listo para abastecer tu negocio o tu hogar?</h2>
+                <p>Cuéntanos qué necesitas y te enviamos una propuesta.</p>
+                <a href="contacto.html" class="btn btn-amarillo">Hablemos</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========== PIE DE PÁGINA ========== -->
+    <footer class="pie">
+        <div class="contenedor">
+            <div class="pie-grid">
+                <div>
+                    <h4>Distribuidora La Yemita</h4>
+                    <p>Huevos frescos para hogares y comercios. Calidad y puntualidad en cada entrega.</p>
+                </div>
+                <div>
+                    <h4>Navegación</h4>
+                    <ul>
+                        <li><a href="index.html">Inicio</a></li>
+                        <li><a href="acerca.html">Acerca de</a></li>
+                        <li><a href="productos.html">Productos y servicios</a></li>
+                        <li><a href="contacto.html">Contacto</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Proyecto</h4>
+                    <ul>
+                        <li>Ambientes Web Cliente/Servidor</li>
+                        <li>Avance: HU 01 a HU 08</li>
+                    </ul>
+                </div>
+            </div>
+            <p class="pie-copy">© <span id="anio">2026</span> Distribuidora La Yemita. Prototipo con fines académicos.</p>
+        </div>
+    </footer>
+
+    <!-- jQuery y scripts propios -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="./assets/js/general.js"></script>
+</body>
+</html>
