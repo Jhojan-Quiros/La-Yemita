@@ -272,8 +272,16 @@ function validarRegistro(array $datos): array
             $errores['correo'] = t('error.correo_usado');
         }
     }
-    if ($datos['telefono'] !== '' && !preg_match('/^[0-9]{8,15}$/', $datos['telefono'])) {
+    // El teléfono es obligatorio: se usa para coordinar las entregas
+    if (!preg_match('/^[0-9]{8,15}$/', $datos['telefono'])) {
         $errores['telefono'] = t('error.telefono');
+    }
+    // Zona y dirección son opcionales al registrarse, pero si vienen deben ser válidas
+    if ($datos['zona'] !== '' && !in_array($datos['zona'], ZONAS_ENTREGA, true)) {
+        $errores['zona'] = t('error.zona');
+    }
+    if ($datos['direccion'] !== '' && mb_strlen($datos['direccion']) < 10) {
+        $errores['direccion'] = t('error.direccion');
     }
     // Mínimo 8 caracteres, con al menos una letra y un número
     if (strlen($datos['clave']) < 8 || !preg_match('/[A-Za-z]/', $datos['clave']) || !preg_match('/[0-9]/', $datos['clave'])) {
@@ -288,16 +296,28 @@ function validarRegistro(array $datos): array
 // Todo usuario que se registra desde el sitio es "cliente"
 function registrarUsuario(array $datos): int
 {
-    $sql = 'INSERT INTO usuarios (id_rol, nombre_completo, correo, telefono, contrasena_hash, idioma)
-            VALUES ((SELECT id_rol FROM roles WHERE codigo = \'cliente\'), ?, ?, ?, ?, ?)';
+    $sql = 'INSERT INTO usuarios (id_rol, nombre_completo, correo, telefono, zona_entrega, direccion, contrasena_hash, idioma)
+            VALUES ((SELECT id_rol FROM roles WHERE codigo = \'cliente\'), ?, ?, ?, ?, ?, ?, ?)';
     obtenerConexion()->prepare($sql)->execute([
         $datos['nombre'],
         $datos['correo'],
-        $datos['telefono'] !== '' ? $datos['telefono'] : null,
+        $datos['telefono'],
+        $datos['zona'] !== '' ? $datos['zona'] : null,
+        $datos['direccion'] !== '' ? $datos['direccion'] : null,
         password_hash($datos['clave'], PASSWORD_DEFAULT),
         idioma(),
     ]);
     return (int) obtenerConexion()->lastInsertId();
+}
+
+// Datos de la cuenta que llenan el formulario de pedido
+function obtenerPerfil(int $idUsuario): ?array
+{
+    $consulta = obtenerConexion()->prepare(
+        'SELECT nombre_completo, correo, telefono, zona_entrega, direccion FROM usuarios WHERE id_usuario = ?'
+    );
+    $consulta->execute([$idUsuario]);
+    return $consulta->fetch() ?: null;
 }
 
 // ---------------------------------------------------------
@@ -323,6 +343,12 @@ function validarPedido(array $datos, array $idsPermitidos): array
     if (!$hayProductos && !isset($errores['cantidades'])) {
         $errores['cantidades'] = t('error.sin_productos');
     }
+    if (mb_strlen($datos['nombre']) < 3) {
+        $errores['nombre'] = t('error.nombre');
+    }
+    if (!preg_match('/^[0-9]{8,15}$/', $datos['telefono'])) {
+        $errores['telefono'] = t('error.telefono');
+    }
     if (!in_array($datos['zona'], ZONAS_ENTREGA, true)) {
         $errores['zona'] = t('error.zona');
     }
@@ -344,9 +370,17 @@ function guardarPedido(int $idUsuario, array $datos): int
     $bd->beginTransaction();
 
     try {
-        $bd->prepare('INSERT INTO pedidos (id_usuario, zona_entrega, direccion_entrega, notas)
-                      VALUES (?, ?, ?, ?)')
-           ->execute([$idUsuario, $datos['zona'], $datos['direccion'], $datos['notas'] !== '' ? $datos['notas'] : null]);
+        $bd->prepare('INSERT INTO pedidos
+                          (id_usuario, nombre_contacto, telefono_contacto, zona_entrega, direccion_entrega, notas)
+                      VALUES (?, ?, ?, ?, ?, ?)')
+           ->execute([
+               $idUsuario,
+               $datos['nombre'],
+               $datos['telefono'],
+               $datos['zona'],
+               $datos['direccion'],
+               $datos['notas'] !== '' ? $datos['notas'] : null,
+           ]);
         $idPedido = (int) $bd->lastInsertId();
 
         // El precio se toma de la BD, nunca del navegador.
@@ -375,6 +409,13 @@ function guardarPedido(int $idUsuario, array $datos): int
 
         $bd->prepare('UPDATE pedidos SET total = ? WHERE id_pedido = ?')->execute([$total, $idPedido]);
 
+        // Si el cliente lo pidió, sus datos de entrega quedan en la cuenta
+        // para llenar el próximo pedido (dentro de la misma transacción)
+        if (!empty($datos['guardar'])) {
+            $bd->prepare('UPDATE usuarios SET telefono = ?, zona_entrega = ?, direccion = ? WHERE id_usuario = ?')
+               ->execute([$datos['telefono'], $datos['zona'], $datos['direccion'], $idUsuario]);
+        }
+
         $bd->commit();
         return $idPedido;
     } catch (Throwable $ex) {
@@ -385,14 +426,25 @@ function guardarPedido(int $idUsuario, array $datos): int
     }
 }
 
-// Pedidos de un cliente, o de todos si $idUsuario es null (administrador)
-function obtenerPedidos(?int $idUsuario = null): array
+// Pedidos de un cliente, o de todos si $idUsuario es null (administrador).
+// $estado filtra por estado en el panel del administrador.
+function obtenerPedidos(?int $idUsuario = null, ?string $estado = null): array
 {
-    if ($idUsuario === null) {
-        return obtenerConexion()->query('SELECT * FROM vw_pedidos ORDER BY fecha_pedido DESC, id_pedido DESC')->fetchAll();
+    $condiciones = [];
+    $valores     = [];
+    if ($idUsuario !== null) {
+        $condiciones[] = 'id_usuario = ?';
+        $valores[]     = $idUsuario;
     }
-    $consulta = obtenerConexion()->prepare('SELECT * FROM vw_pedidos WHERE id_usuario = ? ORDER BY fecha_pedido DESC, id_pedido DESC');
-    $consulta->execute([$idUsuario]);
+    if ($estado !== null && in_array($estado, ESTADOS_PEDIDO, true)) {
+        $condiciones[] = 'estado = ?';
+        $valores[]     = $estado;
+    }
+    $sql = 'SELECT * FROM vw_pedidos'
+         . ($condiciones ? ' WHERE ' . implode(' AND ', $condiciones) : '')
+         . ' ORDER BY fecha_pedido DESC, id_pedido DESC';
+    $consulta = obtenerConexion()->prepare($sql);
+    $consulta->execute($valores);
     return $consulta->fetchAll();
 }
 

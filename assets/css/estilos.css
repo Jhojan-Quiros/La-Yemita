@@ -624,7 +624,18 @@ textarea:focus-visible {
 }
 
 .campo-check input {
+    width: auto;
+    flex: none;
     margin-top: 4px;
+}
+
+/* El texto de la casilla va en color normal; solo el * es rojo */
+.campo .campo-check > span {
+    color: inherit;
+}
+
+.campo .campo-check > span span {
+    color: #C0392B;
 }
 
 /* Mensaje que aparece al enviar el formulario */
@@ -1231,6 +1242,40 @@ section[id],
     .pedido-encabezado {
         flex-wrap: wrap;
     }
+}
+
+/* Datos de entrega agrupados en registro y pedido */
+.grupo-campos {
+    margin: 20px 0;
+    padding: 18px 20px 6px;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+}
+
+.grupo-campos legend {
+    padding: 0 8px;
+    font-family: var(--fuente-titulos);
+    font-weight: 600;
+    color: var(--cafe);
+}
+
+.aviso-info {
+    margin-bottom: 18px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background-color: #FCE9B8;
+    border-left: 5px solid var(--amarillo);
+}
+
+.nota-pedido {
+    margin: 8px 0 0;
+    font-size: 13px;
+    text-align: center;
+}
+
+.filtros-estado {
+    justify-content: flex-start;
+    margin-bottom: 20px;
 }
 
 /* =========================================================

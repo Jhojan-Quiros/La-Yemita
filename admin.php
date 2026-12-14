@@ -11,6 +11,7 @@ requerirRol('admin');
 $tituloPagina = t('admin.titulo');
 $paginaActual = 'admin.php';
 $seccion = ($_GET['seccion'] ?? 'pedidos') === 'mensajes' ? 'mensajes' : 'pedidos';
+$filtroEstado = in_array($_GET['estado'] ?? '', ESTADOS_PEDIDO, true) ? $_GET['estado'] : null;
 
 $errorBD = false;
 
@@ -33,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
     // Patrón POST/Redirect/GET
-    header('Location: admin.php?seccion=' . $seccion);
+    header('Location: admin.php?seccion=' . $seccion . ($filtroEstado ? '&estado=' . $filtroEstado : ''));
     exit;
 }
 
@@ -44,7 +45,7 @@ $mensajes = [];
 try {
     $resumen = obtenerResumen();
     if ($seccion === 'pedidos') {
-        $pedidos  = obtenerPedidos();
+        $pedidos  = obtenerPedidos(null, $filtroEstado);
         $detalles = obtenerDetalles(array_column($pedidos, 'id_pedido'));
     } else {
         $mensajes = obtenerMensajes();
@@ -80,6 +81,13 @@ require __DIR__ . '/includes/encabezado.php';
                 </div>
 
 <?php if ($seccion === 'pedidos'): ?>
+                <!-- Filtro por estado del pedido -->
+                <nav class="filtros filtros-estado" aria-label="<?= e(t('admin.filtrar_estado')) ?>">
+                    <a href="admin.php?seccion=pedidos" class="filtro<?= $filtroEstado === null ? ' activo' : '' ?>"><?= e(t('filtro.todos')) ?></a>
+                    <?php foreach (ESTADOS_PEDIDO as $estado): ?>
+                        <a href="admin.php?seccion=pedidos&amp;estado=<?= $estado ?>" class="filtro<?= $filtroEstado === $estado ? ' activo' : '' ?>"><?= e(t('estado.' . $estado)) ?></a>
+                    <?php endforeach; ?>
+                </nav>
                 <?php if (!$pedidos && !$errorBD): ?>
                     <p class="nota"><?= e(t('admin.sin_pedidos')) ?></p>
                 <?php endif; ?>
@@ -91,7 +99,8 @@ require __DIR__ . '/includes/encabezado.php';
                             <span class="estado estado-<?= e($p['estado']) ?>"><?= e(t('estado.' . $p['estado'])) ?></span>
                         </div>
                         <p>
-                            <strong><?= e(t('admin.cliente')) ?>:</strong> <?= e($p['cliente']) ?> · <?= e($p['correo']) ?><?= $p['telefono'] ? ' · ' . e($p['telefono']) : '' ?><br>
+                            <strong><?= e(t('admin.cliente')) ?>:</strong> <?= e($p['cliente']) ?> · <?= e($p['correo']) ?><br>
+                            <strong><?= e(t('pedido.recibe')) ?>:</strong> <?= e($p['nombre_contacto']) ?> · <a href="tel:<?= e($p['telefono']) ?>"><?= e($p['telefono']) ?></a><br>
                             <strong><?= e(t('admin.fecha')) ?>:</strong> <?= e(formatoFecha($p['fecha_pedido'])) ?><br>
                             <strong><?= e(t('admin.entrega')) ?>:</strong> <?= e(t('zona.' . $p['zona_entrega'])) ?> · <?= e($p['direccion_entrega']) ?>
                             <?php if ($p['notas']): ?><br><em><?= e($p['notas']) ?></em><?php endif; ?>
@@ -117,7 +126,7 @@ require __DIR__ . '/includes/encabezado.php';
                                 <td><strong><?= formatoPrecio($p['total']) ?></strong></td>
                             </tr></tfoot>
                         </table>
-                        <form action="admin.php?seccion=pedidos" method="post" class="form-estado">
+                        <form action="admin.php?seccion=pedidos<?= $filtroEstado ? '&amp;estado=' . $filtroEstado : '' ?>" method="post" class="form-estado">
                             <?= campoCsrf() ?>
                             <input type="hidden" name="tipo" value="pedido">
                             <input type="hidden" name="id" value="<?= (int) $p['id_pedido'] ?>">

@@ -16,7 +16,7 @@ if (usuarioActual()) {
     exit;
 }
 
-$datos   = ['nombre' => '', 'correo' => '', 'telefono' => '', 'clave' => '', 'clave2' => ''];
+$datos   = ['nombre' => '', 'correo' => '', 'telefono' => '', 'zona' => '', 'direccion' => '', 'clave' => '', 'clave2' => ''];
 $errores = [];
 $error   = '';
 $errorBD = false;
@@ -25,7 +25,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $datos = [
         'nombre'   => trim($_POST['nombre'] ?? ''),
         'correo'   => trim($_POST['correo'] ?? ''),
-        'telefono' => trim($_POST['telefono'] ?? ''),
+        'telefono'  => trim($_POST['telefono'] ?? ''),
+        'zona'      => (string) ($_POST['zona'] ?? ''),
+        'direccion' => trim($_POST['direccion'] ?? ''),
         'clave'    => (string) ($_POST['clave'] ?? ''),
         'clave2'   => (string) ($_POST['clave2'] ?? ''),
     ];
@@ -92,11 +94,37 @@ require __DIR__ . '/includes/encabezado.php';
                         </div>
 
                         <div class="campo">
-                            <label for="telefono"><?= e(t('campo.telefono')) ?></label>
+                            <label for="telefono"><?= e(t('campo.telefono_req')) ?> <span aria-hidden="true">*</span></label>
                             <input type="tel" id="telefono" name="telefono" maxlength="15" inputmode="numeric" autocomplete="tel"
-                                   value="<?= e($datos['telefono']) ?>"<?= atributos($errores, 'telefono') ?>>
+                                   placeholder="<?= e(t('campo.telefono_ph')) ?>"
+                                   value="<?= e($datos['telefono']) ?>"<?= atributos($errores, 'telefono') ?> required>
                             <p class="error-campo" id="error-telefono"><?= e($errores['telefono'] ?? '') ?></p>
                         </div>
+
+                        <!-- Datos de entrega: llenan automáticamente el formulario de pedido -->
+                        <fieldset class="grupo-campos">
+                            <legend><?= e(t('registro.entrega')) ?></legend>
+                            <p class="ayuda-form"><?= e(t('registro.entrega_ayuda')) ?></p>
+
+                            <div class="campo">
+                                <label for="zona"><?= e(t('pedido.zona')) ?></label>
+                                <select id="zona" name="zona"<?= atributos($errores, 'zona') ?>>
+                                    <option value=""><?= e(t('campo.tipo_opcion')) ?></option>
+                                    <?php foreach (ZONAS_ENTREGA as $zona): ?>
+                                        <option value="<?= $zona ?>"<?= $datos['zona'] === $zona ? ' selected' : '' ?>><?= e(t('zona.' . $zona)) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <p class="error-campo" id="error-zona"><?= e($errores['zona'] ?? '') ?></p>
+                            </div>
+
+                            <div class="campo">
+                                <label for="direccion"><?= e(t('pedido.direccion')) ?></label>
+                                <input type="text" id="direccion" name="direccion" maxlength="255" autocomplete="street-address"
+                                       placeholder="<?= e(t('pedido.direccion_ph')) ?>"
+                                       value="<?= e($datos['direccion']) ?>"<?= atributos($errores, 'direccion') ?>>
+                                <p class="error-campo" id="error-direccion"><?= e($errores['direccion'] ?? '') ?></p>
+                            </div>
+                        </fieldset>
 
                         <div class="campo">
                             <label for="clave"><?= e(t('login.clave')) ?> <span aria-hidden="true">*</span></label>

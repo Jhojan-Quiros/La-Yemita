@@ -45,6 +45,18 @@ $(document).ready(function () {
             $('#error-cantidades').text(TEXTOS.sinProductos);
             valido = false;
         }
+        if ($.trim($('#nombre').val()).length < 3) {
+            mostrarError('nombre', TEXTOS.nombre);
+            valido = false;
+        } else {
+            mostrarError('nombre', '');
+        }
+        if (!/^[0-9]{8,15}$/.test($.trim($('#telefono').val()))) {
+            mostrarError('telefono', TEXTOS.telefono);
+            valido = false;
+        } else {
+            mostrarError('telefono', '');
+        }
         if (!$('#zona').val()) {
             mostrarError('zona', TEXTOS.zona);
             valido = false;

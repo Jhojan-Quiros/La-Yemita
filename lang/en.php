@@ -289,4 +289,17 @@ return [
     'admin.sin_pedidos'  => 'There are no orders yet.',
     'admin.sin_mensajes' => 'There are no messages yet.',
     'admin.producto'     => 'Product:',
+
+    // ---------- Datos del cliente en pedidos ----------
+    'campo.telefono_req'   => 'Phone',
+    'registro.entrega'     => 'Delivery details (optional)',
+    'registro.entrega_ayuda' => 'If you add them now, your orders will be filled in with these details.',
+    'pedido.datos_entrega' => 'Delivery details',
+    'pedido.datos_ayuda'   => 'Taken from your account ({correo}). You can change them for this order.',
+    'pedido.recibe'        => 'Recipient name',
+    'pedido.guardar'       => 'Save these details to my account for future orders.',
+    'login.para_pedir'     => 'You need an account to place an order. Sign in or create one in a minute.',
+    'productos.pedir'      => 'Order this product',
+    'productos.requiere_cuenta' => 'You need to sign in or sign up to order.',
+    'admin.filtrar_estado' => 'Filter orders by status',
 ];

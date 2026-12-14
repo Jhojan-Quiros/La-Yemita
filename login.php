@@ -56,6 +56,10 @@ require __DIR__ . '/includes/encabezado.php';
         <section class="seccion">
             <div class="contenedor contenedor-angosto">
                 <div class="tarjeta formulario">
+                    <?php if (str_starts_with($volver, 'pedido.php')): ?>
+                        <!-- Llegó desde "Pedir este producto": se explica por qué debe ingresar -->
+                        <p class="aviso-info" role="status"><?= e(t('login.para_pedir')) ?></p>
+                    <?php endif; ?>
                     <?php if ($error): ?>
                         <div class="mensaje-error" role="alert" style="display:block"><?= e($error) ?></div>
                     <?php endif; ?>

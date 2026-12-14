@@ -192,7 +192,8 @@ CREATE TABLE roles (
 -- ---------------------------------------------------------
 -- Tabla: usuarios  (inicio de sesión)
 -- La contraseña se guarda con password_hash() de PHP (bcrypt),
--- nunca en texto plano.
+-- nunca en texto plano. El teléfono, la zona y la dirección
+-- se usan para llenar automáticamente el formulario de pedido.
 -- ---------------------------------------------------------
 CREATE TABLE usuarios (
     id_usuario       INT UNSIGNED  NOT NULL AUTO_INCREMENT,
@@ -200,6 +201,8 @@ CREATE TABLE usuarios (
     nombre_completo  VARCHAR(100)  NOT NULL,
     correo           VARCHAR(120)  NOT NULL,
     telefono         VARCHAR(15)   NULL,
+    zona_entrega     ENUM('central','norte','sur','otra') NULL,
+    direccion        VARCHAR(255)  NULL,
     contrasena_hash  VARCHAR(255)  NOT NULL,
     idioma           CHAR(2)       NOT NULL DEFAULT 'es',
     activo           TINYINT(1)    NOT NULL DEFAULT 1,
@@ -217,11 +220,15 @@ CREATE TABLE usuarios (
 -- ---------------------------------------------------------
 -- Tabla: pedidos  (transacción: encabezado del pedido)
 -- El total se calcula en el servidor con los precios de la BD.
+-- Los datos de entrega se copian al pedido: si el cliente cambia
+-- después su dirección, los pedidos anteriores no se alteran.
 -- ---------------------------------------------------------
 CREATE TABLE pedidos (
     id_pedido         INT UNSIGNED  NOT NULL AUTO_INCREMENT,
     id_usuario        INT UNSIGNED  NOT NULL,
     fecha_pedido      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    nombre_contacto   VARCHAR(100)  NOT NULL,
+    telefono_contacto VARCHAR(15)   NOT NULL,
     zona_entrega      ENUM('central','norte','sur','otra') NOT NULL,
     direccion_entrega VARCHAR(255)  NOT NULL,
     notas             VARCHAR(500)  NULL,
@@ -230,6 +237,8 @@ CREATE TABLE pedidos (
     CONSTRAINT pk_pedidos PRIMARY KEY (id_pedido),
     CONSTRAINT ck_pedidos_total     CHECK (total >= 0),
     CONSTRAINT ck_pedidos_direccion CHECK (CHAR_LENGTH(direccion_entrega) >= 10),
+    CONSTRAINT ck_pedidos_nombre    CHECK (CHAR_LENGTH(nombre_contacto) >= 3),
+    CONSTRAINT ck_pedidos_telefono  CHECK (CHAR_LENGTH(telefono_contacto) >= 8),
     CONSTRAINT fk_pedidos_usuario FOREIGN KEY (id_usuario)
         REFERENCES usuarios (id_usuario)
         ON UPDATE CASCADE ON DELETE RESTRICT
@@ -396,21 +405,23 @@ INSERT INTO roles (codigo, nombre, nombre_en) VALUES
 -- Usuarios de prueba (contraseñas generadas con password_hash)
 --   admin@layemita.cr  /  Admin123!
 --   cliente@correo.com /  Cliente123!
-INSERT INTO usuarios (id_rol, nombre_completo, correo, telefono, contrasena_hash) VALUES
+INSERT INTO usuarios (id_rol, nombre_completo, correo, telefono, zona_entrega, direccion, contrasena_hash) VALUES
 ((SELECT id_rol FROM roles WHERE codigo = 'admin'),
- 'Administración La Yemita', 'admin@layemita.cr', '22223333',
+ 'Administración La Yemita', 'admin@layemita.cr', '22223333', NULL, NULL,
  '$2y$10$wwKoDsVL684PB8KgL6gveeDCo.K.LxBoZLjapo5afB90Uf2RwpMX2'),
 ((SELECT id_rol FROM roles WHERE codigo = 'cliente'),
  'María Rodríguez', 'cliente@correo.com', '88888888',
+ 'central', 'San José, Barrio Escalante, 100 m este de la iglesia',
  '$2y$10$eQVeU3c7ZGBAGh8CTZm9v.jdjdjxWHRlHbMnpmqKzB6sSvNILBZ4G');
 
 -- Pedido de ejemplo, registrado como una transacción:
 -- si cualquiera de los INSERT falla, no queda nada guardado.
 START TRANSACTION;
 
-INSERT INTO pedidos (id_usuario, zona_entrega, direccion_entrega, notas)
-VALUES ((SELECT id_usuario FROM usuarios WHERE correo = 'cliente@correo.com'),
-        'central', 'San José, Barrio Escalante, 100 m este de la iglesia', 'Entregar en la mañana');
+-- Los datos de entrega se toman de la cuenta del cliente
+INSERT INTO pedidos (id_usuario, nombre_contacto, telefono_contacto, zona_entrega, direccion_entrega, notas)
+SELECT id_usuario, nombre_completo, telefono, zona_entrega, direccion, 'Entregar en la mañana'
+FROM usuarios WHERE correo = 'cliente@correo.com';
 
 SET @id_pedido = LAST_INSERT_ID();
 
@@ -475,7 +486,8 @@ SELECT  pe.id_pedido,
         pe.id_usuario,
         u.nombre_completo AS cliente,
         u.correo,
-        u.telefono,
+        pe.nombre_contacto,
+        pe.telefono_contacto AS telefono,
         pe.zona_entrega,
         pe.direccion_entrega,
         pe.notas,
@@ -486,7 +498,7 @@ FROM pedidos pe
 INNER JOIN usuarios u       ON u.id_usuario = pe.id_usuario
 LEFT  JOIN detalle_pedido d ON d.id_pedido  = pe.id_pedido
 GROUP BY pe.id_pedido, pe.fecha_pedido, pe.id_usuario, u.nombre_completo, u.correo,
-         u.telefono, pe.zona_entrega, pe.direccion_entrega, pe.notas, pe.total, pe.estado;
+         pe.nombre_contacto, pe.telefono_contacto, pe.zona_entrega, pe.direccion_entrega, pe.notas, pe.total, pe.estado;
 
 -- Líneas de cada pedido con el nombre del producto
 CREATE VIEW vw_detalle_pedido AS

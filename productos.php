@@ -110,10 +110,18 @@ require __DIR__ . '/includes/encabezado.php';
                             <?php else: ?>
                                 <p class="precio"><?= e(t('productos.cotizar')) ?> <small><?= e(t('productos.segun')) ?></small></p>
                             <?php endif; ?>
-                            <a href="<?= e($enlace) ?>" class="btn btn-verde btn-bloque"><?= e($producto['texto_boton']) ?></a>
                             <?php if ($producto['precio'] !== null && !esAdmin()): ?>
-                                <!-- Pedido en línea: pide iniciar sesión si hace falta -->
-                                <a href="pedido.php?producto=<?= (int) $producto['id_producto'] ?>" class="btn btn-borde btn-bloque btn-comprar"><?= e(t('productos.comprar')) ?></a>
+                                <!-- HU 06: los pedidos se hacen con sesión iniciada.
+                                     pedido.php manda a iniciar sesión o registrarse si hace falta. -->
+                                <a href="pedido.php?producto=<?= (int) $producto['id_producto'] ?>" class="btn btn-verde btn-bloque"><?= e(t('productos.pedir')) ?></a>
+                                <?php if ($producto['tipo_consulta_codigo'] === 'mayoreo'): ?>
+                                    <a href="<?= e($enlace) ?>" class="btn btn-borde btn-bloque btn-comprar"><?= e(t('inicio.cotizar')) ?></a>
+                                <?php endif; ?>
+                                <?php if (!usuarioActual()): ?>
+                                    <p class="nota nota-pedido"><?= e(t('productos.requiere_cuenta')) ?></p>
+                                <?php endif; ?>
+                            <?php else: ?>
+                                <a href="<?= e($enlace) ?>" class="btn btn-verde btn-bloque"><?= e($producto['texto_boton']) ?></a>
                             <?php endif; ?>
                         </div>
                     </article>

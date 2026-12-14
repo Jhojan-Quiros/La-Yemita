@@ -289,4 +289,17 @@ return [
     'admin.sin_pedidos'  => 'Todavía no hay pedidos.',
     'admin.sin_mensajes' => 'Todavía no hay mensajes.',
     'admin.producto'     => 'Producto:',
+
+    // ---------- Datos del cliente en pedidos ----------
+    'campo.telefono_req'   => 'Teléfono',
+    'registro.entrega'     => 'Datos de entrega (opcional)',
+    'registro.entrega_ayuda' => 'Si los indicas ahora, tus pedidos se llenarán solos con estos datos.',
+    'pedido.datos_entrega' => 'Datos de entrega',
+    'pedido.datos_ayuda'   => 'Los tomamos de tu cuenta ({correo}). Puedes cambiarlos para este pedido.',
+    'pedido.recibe'        => 'Nombre de quien recibe',
+    'pedido.guardar'       => 'Guardar estos datos en mi cuenta para los próximos pedidos.',
+    'login.para_pedir'     => 'Para hacer un pedido necesitas una cuenta. Inicia sesión o crea una en un minuto.',
+    'productos.pedir'      => 'Pedir este producto',
+    'productos.requiere_cuenta' => 'Necesitas iniciar sesión o registrarte para pedir.',
+    'admin.filtrar_estado' => 'Filtrar pedidos por estado',
 ];

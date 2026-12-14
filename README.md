@@ -26,8 +26,10 @@ Cualquier persona puede crear una cuenta de cliente en `registro.php`. Las cuent
 
 - **Inicio de sesión**: `login.php` revisa la contraseña con `password_verify()`; en la base de datos solo se guarda el hash de `password_hash()`. Al ingresar se cambia el id de sesión (`session_regenerate_id`). `salir.php` cierra la sesión por POST.
 - **Roles**: tabla `roles` (`admin` y `cliente`). `requerirRol()` en `includes/sesion.php` manda al login a quien no tiene sesión y responde 403 si el rol no corresponde. El menú cambia según el rol.
+- **Pedir requiere cuenta**: el botón «Pedir este producto» del catálogo lleva a `pedido.php`; sin sesión, el sitio pide iniciar sesión o registrarse y luego vuelve al pedido.
+- **Datos del cliente**: al registrarse se piden teléfono y, de forma opcional, zona y dirección. El formulario de pedido se llena con esos datos; el cliente puede cambiarlos para un pedido y guardarlos en su cuenta. Cada pedido guarda una copia del nombre, teléfono y dirección de entrega.
 - **Pedidos (transacciones)**: tablas `pedidos` y `detalle_pedido`. `guardarPedido()` usa `beginTransaction()`, `commit()` y `rollBack()`: el encabezado y todas las líneas se guardan juntos o no se guarda nada. Los precios se leen de la base de datos con `SELECT ... FOR UPDATE`, nunca del navegador.
-- **Panel del administrador**: `admin.php` muestra cifras, pedidos y mensajes, y permite cambiar su estado.
+- **Panel del administrador**: `admin.php`, solo para el rol administrador, muestra cifras, pedidos (con filtro por estado y datos de quien recibe) y mensajes, y permite cambiar su estado.
 - **Idiomas**: selector ES | EN en el menú. Los textos fijos están en `lang/es.php` y `lang/en.php`, y el contenido de la base de datos en las columnas `*_en`. El idioma se guarda en la sesión y en la cuenta del usuario.
 - **Seguridad**: token CSRF en los formularios que cambian datos, consultas preparadas, salida escapada con `htmlspecialchars` y redirecciones solo a páginas internas.
 

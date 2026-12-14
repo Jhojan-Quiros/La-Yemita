@@ -14,20 +14,27 @@ $scriptsPagina = ['pedido.js'];
 $usuario       = usuarioActual();
 
 $productos = [];
+$perfil    = null;
 $errorBD   = false;
 try {
     $productos = obtenerProductosConPrecio();
+    $perfil    = obtenerPerfil($usuario['id']);
 } catch (PDOException $ex) {
     $errorBD = true;
 }
 $idsPermitidos = array_map('intval', array_column($productos, 'id_producto'));
 
-// Valores iniciales: si llegó desde "Comprar en línea", ese producto empieza en 1
+// Valores iniciales: los datos de entrega se llenan con la cuenta del cliente.
+// Si llegó desde "Pedir este producto", ese producto empieza en 1.
 $datos = [
     'cantidades' => array_fill_keys($idsPermitidos, 0),
-    'zona'       => '',
-    'direccion'  => '',
+    'nombre'     => $perfil['nombre_completo'] ?? $usuario['nombre'],
+    'telefono'   => $perfil['telefono'] ?? '',
+    'zona'       => $perfil['zona_entrega'] ?? '',
+    'direccion'  => $perfil['direccion'] ?? '',
     'notas'      => '',
+    // Si la cuenta aún no tiene dirección, se ofrece guardarla
+    'guardar'    => empty($perfil['direccion']) || empty($perfil['zona_entrega']) || empty($perfil['telefono']),
 ];
 $productoInicial = (int) ($_GET['producto'] ?? 0);
 if (isset($datos['cantidades'][$productoInicial])) {
@@ -44,9 +51,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$errorBD) {
     }
     $datos = [
         'cantidades' => $cantidades + array_fill_keys($idsPermitidos, 0),
+        'nombre'     => trim($_POST['nombre'] ?? ''),
+        'telefono'   => trim($_POST['telefono'] ?? ''),
         'zona'       => (string) ($_POST['zona'] ?? ''),
         'direccion'  => trim($_POST['direccion'] ?? ''),
         'notas'      => trim($_POST['notas'] ?? ''),
+        'guardar'    => isset($_POST['guardar']),
     ];
 
     if (!csrfValido()) {
@@ -136,6 +146,29 @@ require __DIR__ . '/includes/encabezado.php';
                         <p class="error-campo" id="error-cantidades" role="alert"><?= e($errores['cantidades'] ?? '') ?></p>
                         <p class="nota"><?= e(t('pedido.mayoreo')) ?> <a href="contacto.php?tipo=mayoreo"><?= e(t('pedido.mayoreo_link')) ?></a>.</p>
 
+                        <!-- Datos de entrega: vienen de la cuenta y se pueden cambiar para este pedido -->
+                        <fieldset class="grupo-campos">
+                            <legend><?= e(t('pedido.datos_entrega')) ?></legend>
+                            <p class="ayuda-form"><?= e(t('pedido.datos_ayuda', ['correo' => $perfil['correo'] ?? $usuario['correo']])) ?></p>
+
+                        <div class="grid-2">
+                            <div class="campo">
+                                <label for="nombre"><?= e(t('pedido.recibe')) ?> <span aria-hidden="true">*</span></label>
+                                <input type="text" id="nombre" name="nombre" maxlength="100" autocomplete="name"
+                                       value="<?= e($datos['nombre']) ?>"
+                                       <?= isset($errores['nombre']) ? 'class="con-error" aria-invalid="true"' : '' ?> aria-describedby="error-nombre" required>
+                                <p class="error-campo" id="error-nombre"><?= e($errores['nombre'] ?? '') ?></p>
+                            </div>
+
+                            <div class="campo">
+                                <label for="telefono"><?= e(t('campo.telefono_req')) ?> <span aria-hidden="true">*</span></label>
+                                <input type="tel" id="telefono" name="telefono" maxlength="15" inputmode="numeric" autocomplete="tel"
+                                       placeholder="<?= e(t('campo.telefono_ph')) ?>" value="<?= e($datos['telefono']) ?>"
+                                       <?= isset($errores['telefono']) ? 'class="con-error" aria-invalid="true"' : '' ?> aria-describedby="error-telefono" required>
+                                <p class="error-campo" id="error-telefono"><?= e($errores['telefono'] ?? '') ?></p>
+                            </div>
+                        </div>
+
                         <div class="grid-2">
                             <div class="campo">
                                 <label for="zona"><?= e(t('pedido.zona')) ?> <span aria-hidden="true">*</span></label>
@@ -162,6 +195,14 @@ require __DIR__ . '/includes/encabezado.php';
                             <textarea id="notas" name="notas" maxlength="500" placeholder="<?= e(t('pedido.notas_ph')) ?>"><?= e($datos['notas']) ?></textarea>
                             <p class="error-campo" id="error-notas"><?= e($errores['notas'] ?? '') ?></p>
                         </div>
+
+                        <div class="campo">
+                            <label class="campo-check">
+                                <input type="checkbox" name="guardar" value="1"<?= $datos['guardar'] ? ' checked' : '' ?>>
+                                <span><?= e(t('pedido.guardar')) ?></span>
+                            </label>
+                        </div>
+                        </fieldset>
 
                         <button type="submit" class="btn btn-verde"><?= e(t('pedido.confirmar')) ?></button>
                         <p class="ayuda-form"><?= e(t('form.obligatorios')) ?></p>
