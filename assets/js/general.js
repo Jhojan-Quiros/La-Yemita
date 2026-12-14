@@ -18,7 +18,7 @@ $(document).ready(function () {
 
     // Si la pantalla vuelve a ser grande, se quita el estilo que puso slideToggle
     $(window).on('resize', function () {
-        if (window.innerWidth > 760) {
+        if (window.innerWidth > 980) {
             $menu.removeAttr('style');
             $boton.attr('aria-expanded', 'false');
         }

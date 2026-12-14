@@ -5,8 +5,8 @@
 // =========================================================
 require_once __DIR__ . '/includes/funciones.php';
 
-$tituloPagina      = 'Acerca de';
-$descripcionPagina = 'Conoce la historia, misión, visión y valores de Distribuidora La Yemita.';
+$tituloPagina      = t('acerca.titulo');
+$descripcionPagina = t('acerca.descripcion');
 $paginaActual      = 'acerca.php';
 
 $empresa = null;
@@ -25,10 +25,10 @@ try {
 
 // HU 13: prácticas de calidad e inocuidad
 $practicas = [
-    ['❄️', 'Almacenamiento fresco y controlado', 'Guardamos el huevo en bodega ventilada, lejos del sol y de olores fuertes, con rotación diaria del inventario.'],
-    ['🔍', 'Revisión de lote y fecha', 'Cada lote se revisa al recibirlo: fecha de postura, cáscara limpia y sin grietas antes de salir a ruta.'],
-    ['📦', 'Empaques que protegen el huevo', 'Usamos cartones y cajas en buen estado que evitan golpes y contaminación durante el transporte.'],
-    ['🧼', 'Vehículos y áreas limpias', 'Limpiamos y desinfectamos los vehículos y las áreas de carga de forma periódica.'],
+    ['❄️', t('acerca.c1.titulo'), t('acerca.c1.texto')],
+    ['🔍', t('acerca.c2.titulo'), t('acerca.c2.texto')],
+    ['📦', t('acerca.c3.titulo'), t('acerca.c3.texto')],
+    ['🧼', t('acerca.c4.titulo'), t('acerca.c4.texto')],
 ];
 
 require __DIR__ . '/includes/encabezado.php';
@@ -36,9 +36,9 @@ require __DIR__ . '/includes/encabezado.php';
         <!-- ========== ENCABEZADO DE LA PÁGINA ========== -->
         <section class="banner">
             <div class="contenedor">
-                <p class="migas"><a href="index.php">Inicio</a> › Acerca de</p>
-                <h1>Acerca de La Yemita</h1>
-                <p>Somos una distribuidora de huevos que une el trabajo de los productores con las mesas de las familias y los negocios.</p>
+                <p class="migas"><a href="index.php"><?= e(t('migas.inicio')) ?></a> › <?= e(t('acerca.titulo')) ?></p>
+                <h1><?= e(t('acerca.h1')) ?></h1>
+                <p><?= e(t('acerca.intro')) ?></p>
             </div>
         </section>
 
@@ -48,13 +48,13 @@ require __DIR__ . '/includes/encabezado.php';
             <div class="contenedor">
                 <div class="historia">
                     <div>
-                        <p class="etiqueta">Nuestra historia</p>
-                        <h2>De un pequeño reparto a un aliado de confianza</h2>
+                        <p class="etiqueta"><?= e(t('acerca.historia')) ?></p>
+                        <h2><?= e(t('acerca.historia_h2')) ?></h2>
                         <p><?= nl2br(e($empresa['historia'])) ?></p>
-                        <a href="productos.php" class="btn btn-verde">Conoce lo que ofrecemos</a>
+                        <a href="productos.php" class="btn btn-verde"><?= e(t('acerca.conoce')) ?></a>
                     </div>
                     <div class="historia-imagen">
-                        <img src="./assets/img/gallina.svg" alt="Ilustración de una gallina">
+                        <img src="./assets/img/gallina.svg" alt="<?= e(t('acerca.gallina_alt')) ?>">
                     </div>
                 </div>
             </div>
@@ -64,23 +64,23 @@ require __DIR__ . '/includes/encabezado.php';
         <section class="seccion seccion-beige">
             <div class="contenedor">
                 <div class="titulo-seccion">
-                    <p class="etiqueta">Lo que nos guía</p>
-                    <h2>Misión, visión y valores</h2>
+                    <p class="etiqueta"><?= e(t('acerca.guia')) ?></p>
+                    <h2><?= e(t('acerca.mvv')) ?></h2>
                 </div>
                 <div class="grid-3">
                     <article class="tarjeta">
                         <div class="icono" aria-hidden="true">🎯</div>
-                        <h3>Misión</h3>
+                        <h3><?= e(t('acerca.mision')) ?></h3>
                         <p><?= e($empresa['mision']) ?></p>
                     </article>
                     <article class="tarjeta">
                         <div class="icono" aria-hidden="true">🔭</div>
-                        <h3>Visión</h3>
+                        <h3><?= e(t('acerca.vision')) ?></h3>
                         <p><?= e($empresa['vision']) ?></p>
                     </article>
                     <article class="tarjeta">
                         <div class="icono" aria-hidden="true">🤝</div>
-                        <h3>Valores</h3>
+                        <h3><?= e(t('acerca.valores')) ?></h3>
                         <ul>
                             <?php foreach ($valores as $valor): ?>
                                 <li><?= e($valor) ?></li>
@@ -95,8 +95,8 @@ require __DIR__ . '/includes/encabezado.php';
         <section class="seccion" id="hitos">
             <div class="contenedor">
                 <div class="titulo-seccion">
-                    <p class="etiqueta">Trayectoria</p>
-                    <h2>Hitos de la empresa</h2>
+                    <p class="etiqueta"><?= e(t('acerca.trayectoria')) ?></p>
+                    <h2><?= e(t('acerca.hitos')) ?></h2>
                 </div>
                 <ol class="linea-tiempo">
                     <?php foreach ($hitos as $hito): ?>
@@ -114,9 +114,9 @@ require __DIR__ . '/includes/encabezado.php';
         <section class="seccion seccion-beige" id="calidad">
             <div class="contenedor">
                 <div class="titulo-seccion">
-                    <p class="etiqueta">Calidad e inocuidad</p>
-                    <h2>Cómo cuidamos tu producto</h2>
-                    <p>Prácticas que seguimos para que el huevo llegue seguro a tu cocina.</p>
+                    <p class="etiqueta"><?= e(t('acerca.calidad')) ?></p>
+                    <h2><?= e(t('acerca.cuidamos')) ?></h2>
+                    <p><?= e(t('acerca.practicas')) ?></p>
                 </div>
                 <div class="grid-4">
                     <?php foreach ($practicas as [$icono, $titulo, $texto]): ?>
@@ -133,9 +133,9 @@ require __DIR__ . '/includes/encabezado.php';
         <!-- ========== LLAMADO A LA ACCIÓN (HU 03 / Escenario 3) ========== -->
         <section class="cta">
             <div class="contenedor">
-                <h2>Trabajemos juntos</h2>
-                <p>Si buscas un proveedor confiable de huevos, estamos para ayudarte.</p>
-                <a href="contacto.php" class="btn btn-amarillo">Contáctanos</a>
+                <h2><?= e(t('acerca.cta.titulo')) ?></h2>
+                <p><?= e(t('acerca.cta.texto')) ?></p>
+                <a href="contacto.php" class="btn btn-amarillo"><?= e(t('acerca.cta.boton')) ?></a>
             </div>
         </section>
 <?php require __DIR__ . '/includes/pie.php'; ?>

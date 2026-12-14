@@ -9,7 +9,7 @@ $(document).ready(function () {
     // Actualiza el texto del contador con los productos visibles
     function actualizarContador() {
         var visibles = $('.producto').not('[hidden]').length;
-        $('#contador').text(visibles === 1 ? '1 producto' : visibles + ' productos');
+        $('#contador').text(visibles === 1 ? TEXTOS.unProducto : TEXTOS.productos.replace('{n}', visibles));
     }
 
     $('.filtro').on('click', function (e) {

@@ -999,11 +999,247 @@ section[id],
 }
 
 /* =========================================================
+   Sesión, idioma, pedidos y panel del administrador
+   ========================================================= */
+
+.menu ul {
+    align-items: center;
+}
+
+/* Botón "Salir" con el mismo aspecto que los enlaces del menú */
+.form-salir button {
+    display: block;
+    width: 100%;
+    padding: 6px 14px;
+    border: 1px solid var(--borde);
+    border-radius: 20px;
+    background: none;
+    font-family: var(--fuente-titulos);
+    font-size: 14px;
+    color: var(--cafe);
+    cursor: pointer;
+    text-align: left;
+}
+
+.form-salir button:hover,
+.form-salir button:focus-visible {
+    background-color: var(--beige);
+}
+
+/* Selector de idioma ES | EN */
+.menu .idiomas {
+    display: flex;
+    gap: 2px;
+    margin-left: 6px;
+    padding: 2px;
+    border: 1px solid var(--borde);
+    border-radius: 20px;
+}
+
+.menu .idiomas a {
+    padding: 4px 10px;
+    font-size: 13px;
+}
+
+/* Aviso que aparece una vez después de iniciar sesión, pedir, etc. */
+.aviso-flotante {
+    margin-top: 20px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    background-color: #E6F2DF;
+    border-left: 5px solid var(--verde);
+    font-weight: 600;
+}
+
+.contenedor-angosto {
+    max-width: 520px;
+}
+
+.btn-comprar {
+    margin-top: 8px;
+}
+
+/* Cifras del panel */
+.resumen {
+    margin-bottom: 30px;
+}
+
+.cifra {
+    text-align: center;
+}
+
+.cifra strong {
+    display: block;
+    font-family: var(--fuente-titulos);
+    font-size: 28px;
+    color: var(--verde);
+}
+
+.pestanas {
+    justify-content: flex-start;
+}
+
+.lista-pedidos {
+    display: grid;
+    gap: 20px;
+}
+
+.pedido-encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.pedido-encabezado h2,
+.pedido-encabezado h3 {
+    font-size: 20px;
+    margin: 0;
+}
+
+/* Etiquetas de estado */
+.estado {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    background-color: var(--beige);
+}
+
+.estado-pendiente,
+.estado-nuevo       { background-color: #FCE9B8; }
+.estado-confirmado,
+.estado-en_proceso,
+.estado-en_ruta     { background-color: #DCEBFA; }
+.estado-entregado,
+.estado-respondido  { background-color: #E6F2DF; }
+.estado-cancelado   { background-color: #F6DEDC; }
+
+/* Tablas del pedido y del detalle */
+.tabla-pedido,
+.tabla-detalle {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    background-color: var(--blanco);
+}
+
+.tabla-pedido th,
+.tabla-pedido td,
+.tabla-detalle th,
+.tabla-detalle td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--borde);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.tabla-pedido thead th,
+.tabla-detalle thead th {
+    background-color: var(--beige);
+    font-family: var(--fuente-titulos);
+    font-size: 14px;
+}
+
+.tabla-pedido tfoot th,
+.tabla-pedido tfoot td,
+.tabla-detalle tfoot th,
+.tabla-detalle tfoot td {
+    text-align: right;
+    border-bottom: none;
+}
+
+.tabla-pedido tfoot td,
+.tabla-detalle tfoot td {
+    font-size: 18px;
+}
+
+.tabla-pedido .cantidad {
+    width: 90px;
+    padding: 8px 10px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    font: inherit;
+}
+
+.tabla-pedido .linea-activa {
+    background-color: var(--crema);
+}
+
+/* Cambio de estado en el panel */
+.form-estado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.form-estado select {
+    padding: 8px 10px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    font: inherit;
+}
+
+.form-estado .btn {
+    padding: 8px 20px;
+}
+
+@media (max-width: 560px) {
+    /* La tabla del pedido se apila como la de zonas */
+    .tabla-pedido thead {
+        display: none;
+    }
+
+    .tabla-pedido,
+    .tabla-pedido tbody,
+    .tabla-pedido tr,
+    .tabla-pedido th,
+    .tabla-pedido td {
+        display: block;
+        width: 100%;
+    }
+
+    .tabla-pedido tbody tr {
+        border-bottom: 2px solid var(--borde);
+    }
+
+    .tabla-pedido tbody th,
+    .tabla-pedido tbody td {
+        border-bottom: none;
+        padding: 6px 12px;
+    }
+
+    .tabla-pedido tbody td::before {
+        content: attr(data-titulo) ": ";
+        font-weight: 600;
+    }
+
+    .tabla-pedido tfoot tr {
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .tabla-pedido tfoot th,
+    .tabla-pedido tfoot td {
+        width: auto;
+    }
+
+    .pedido-encabezado {
+        flex-wrap: wrap;
+    }
+}
+
+/* =========================================================
    Diseño adaptable (responsive)
    ========================================================= */
 
 /* Tablets y celulares grandes: el menú se convierte en botón */
-@media (max-width: 760px) {
+/* El menú pasa a botón antes, porque ahora tiene más opciones */
+@media (max-width: 980px) {
     .btn-menu {
         display: block;
     }
@@ -1019,9 +1255,17 @@ section[id],
 
     .menu ul {
         flex-direction: column;
+        align-items: stretch;
         padding: 10px 0;
     }
 
+    .menu .idiomas {
+        margin-left: 0;
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 760px) {
     .hero .contenedor,
     .historia,
     .contacto-grid {

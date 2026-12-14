@@ -3,22 +3,35 @@
 // encabezado.php - <head>, encabezado y menú (HU 02)
 // Variables que define cada página antes de incluirlo:
 //   $tituloPagina, $descripcionPagina, $paginaActual
+// El menú cambia según el rol del usuario y el idioma.
 // =========================================================
 
-$tituloPagina      = $tituloPagina      ?? 'Inicio';
-$descripcionPagina = $descripcionPagina ?? 'Distribuidora La Yemita: huevos frescos para hogares, restaurantes, panaderías y pulperías.';
+$tituloPagina      = $tituloPagina      ?? t('inicio.titulo');
+$descripcionPagina = $descripcionPagina ?? t('sitio.descripcion');
 $paginaActual      = $paginaActual      ?? 'index.php';
+$usuario           = usuarioActual();
 
 // Opciones del menú principal (HU 02 / Escenario 1)
 $menu = [
-    'index.php'     => 'Inicio',
-    'acerca.php'    => 'Acerca de',
-    'productos.php' => 'Productos y servicios',
-    'contacto.php'  => 'Contacto',
+    'index.php'     => t('menu.inicio'),
+    'acerca.php'    => t('menu.acerca'),
+    'productos.php' => t('menu.productos'),
+    'contacto.php'  => t('menu.contacto'),
 ];
+
+// Opciones según el rol
+if ($usuario === null) {
+    $menu['login.php'] = t('menu.ingresar');
+} elseif ($usuario['rol'] === 'admin') {
+    $menu['admin.php'] = t('menu.panel');
+} else {
+    $menu['pedido.php'] = t('menu.pedidos');
+}
+
+$aviso = tomarAviso();
 ?>
 <!DOCTYPE html>
-<html lang="es">
+<html lang="<?= e(t('html.lang')) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -30,7 +43,7 @@ $menu = [
     <link rel="stylesheet" href="./assets/css/estilos.css">
 </head>
 <body>
-    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <a class="saltar" href="#contenido"><?= e(t('saltar')) ?></a>
 
     <!-- ========== ENCABEZADO Y MENÚ (HU 02) ========== -->
     <header class="encabezado">
@@ -42,9 +55,9 @@ $menu = [
             </a>
 
             <!-- HU 02 / Escenario 3: botón para celular -->
-            <button id="btnMenu" class="btn-menu" type="button" aria-expanded="false" aria-controls="menuPrincipal">☰ Menú</button>
+            <button id="btnMenu" class="btn-menu" type="button" aria-expanded="false" aria-controls="menuPrincipal"><?= e(t('menu.boton')) ?></button>
 
-            <nav id="menuPrincipal" class="menu" aria-label="Menú principal">
+            <nav id="menuPrincipal" class="menu" aria-label="<?= e(t('menu.aria')) ?>">
                 <ul>
                     <?php foreach ($menu as $archivo => $texto): ?>
                         <?php
@@ -56,18 +69,41 @@ $menu = [
                             <a href="<?= $archivo ?>"<?= $clases ? ' class="' . implode(' ', $clases) . '"' : '' ?><?= $archivo === $paginaActual ? ' aria-current="page"' : '' ?>><?= e($texto) ?></a>
                         </li>
                     <?php endforeach; ?>
+
+                    <?php if ($usuario !== null): ?>
+                        <!-- Cerrar sesión por POST, con token CSRF -->
+                        <li>
+                            <form action="salir.php" method="post" class="form-salir">
+                                <?= campoCsrf() ?>
+                                <button type="submit" title="<?= e(t('menu.usuario', ['nombre' => $usuario['nombre']])) ?>"><?= e(t('menu.salir')) ?></button>
+                            </form>
+                        </li>
+                    <?php endif; ?>
+
+                    <!-- Cambio de idioma -->
+                    <li class="idiomas" aria-label="<?= e(t('menu.idioma')) ?>">
+                        <?php foreach (IDIOMAS as $lang): ?>
+                            <a href="<?= e(enlaceIdioma($lang)) ?>" lang="<?= $lang ?>" hreflang="<?= $lang ?>"
+                               <?= idioma() === $lang ? 'class="activo" aria-current="true"' : '' ?>><?= strtoupper($lang) ?></a>
+                        <?php endforeach; ?>
+                    </li>
                 </ul>
             </nav>
         </div>
     </header>
 
     <main id="contenido">
+<?php if ($aviso): ?>
+        <div class="contenedor">
+            <div class="aviso-flotante" role="status"><?= e($aviso) ?></div>
+        </div>
+<?php endif; ?>
 <?php if (!empty($errorBD)): ?>
         <div class="contenedor">
             <div class="alerta-error" role="alert">
-                <strong>No se pudo conectar con la base de datos.</strong>
-                Verifica que MySQL esté encendido en XAMPP y que importaste el archivo
-                <code>database/la_yemita.sql</code> en phpMyAdmin.
+                <strong><?= e(t('error.bd.titulo')) ?></strong>
+                <?= e(t('error.bd.texto')) ?>
+                <code>database/la_yemita.sql</code>.
             </div>
         </div>
 <?php endif; ?>

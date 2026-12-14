@@ -18,25 +18,25 @@ $(document).ready(function () {
     // ---------------------------------------------------------
     var reglas = {
         nombre: function (valor) {
-            return valor.trim().length >= 3 ? '' : 'Ingresa tu nombre (mínimo 3 caracteres).';
+            return valor.trim().length >= 3 ? '' : TEXTOS.nombre;
         },
         correo: function (valor) {
             var patron = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            return patron.test(valor.trim()) ? '' : 'Ingresa un correo válido.';
+            return patron.test(valor.trim()) ? '' : TEXTOS.correo;
         },
         telefono: function (valor) {
             // Opcional: si está vacío no genera error
             valor = valor.trim();
-            return valor === '' || /^[0-9]{8,15}$/.test(valor) ? '' : 'Usa solo números, de 8 a 15 dígitos.';
+            return valor === '' || /^[0-9]{8,15}$/.test(valor) ? '' : TEXTOS.telefono;
         },
         tipoConsulta: function (valor) {
-            return valor ? '' : 'Selecciona el tipo de consulta.';
+            return valor ? '' : TEXTOS.tipo;
         },
         mensaje: function (valor) {
-            return valor.trim().length >= 10 ? '' : 'Escribe tu mensaje (mínimo 10 caracteres).';
+            return valor.trim().length >= 10 ? '' : TEXTOS.mensaje;
         },
         acepto: function () {
-            return $('#acepto').is(':checked') ? '' : 'Debes aceptar para poder enviar el formulario.';
+            return $('#acepto').is(':checked') ? '' : TEXTOS.acepto;
         }
     };
 
@@ -100,7 +100,7 @@ $(document).ready(function () {
         }
 
         var $boton = $('#btnEnviar');
-        $boton.prop('disabled', true).text('Enviando...');
+        $boton.prop('disabled', true).text(TEXTOS.enviando);
 
         $.ajax({
             url: $form.attr('action'),
@@ -133,12 +133,12 @@ $(document).ready(function () {
                     $('#' + Object.keys(respuesta.errores)[0]).trigger('focus');
                 } else {
                     $errorGeneral
-                        .text(respuesta.error || 'No pudimos enviar tu mensaje. Intenta de nuevo o escríbenos por WhatsApp.')
+                        .text(respuesta.error || TEXTOS.errorEnvio)
                         .fadeIn();
                 }
             })
             .always(function () {
-                $boton.prop('disabled', false).text('Enviar mensaje');
+                $boton.prop('disabled', false).text(TEXTOS.enviar);
             });
     });
 

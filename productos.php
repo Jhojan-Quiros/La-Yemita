@@ -6,8 +6,8 @@
 // =========================================================
 require_once __DIR__ . '/includes/funciones.php';
 
-$tituloPagina      = 'Productos y servicios';
-$descripcionPagina = 'Catálogo de huevos por tamaño y presentación, servicios de distribución y zonas de entrega.';
+$tituloPagina      = t('productos.titulo');
+$descripcionPagina = t('productos.descripcion');
 $paginaActual      = 'productos.php';
 $scriptsPagina     = ['productos.js'];
 
@@ -31,7 +31,7 @@ if (!in_array($filtroActivo, $codigosCategoria, true)) {
 }
 
 // Texto de cada filtro
-$textosFiltro = ['hogar' => 'Para el hogar', 'negocio' => 'Para negocios', 'mayoreo' => 'Mayoreo'];
+$textosFiltro = ['hogar' => t('filtro.hogar'), 'negocio' => t('filtro.negocio'), 'mayoreo' => t('filtro.mayoreo')];
 
 // Cantidad de productos visibles al cargar
 $visibles = 0;
@@ -43,10 +43,10 @@ foreach ($catalogo as $producto) {
 
 // HU 12: zonas de entrega
 $zonas = [
-    ['Zona central', 'Lunes, miércoles y viernes', '₡ 10 000'],
-    ['Zona norte',   'Martes y jueves',            '₡ 15 000'],
-    ['Zona sur',     'Martes y sábado',            '₡ 15 000'],
-    ['Otras zonas',  'Se coordinan según la ruta', 'Depende del volumen'],
+    [t('zona.central'), t('zona.central.dias'), '₡ 10 000'],
+    [t('zona.norte'),   t('zona.norte.dias'),   '₡ 15 000'],
+    [t('zona.sur'),     t('zona.sur.dias'),     '₡ 15 000'],
+    [t('zona.otra'),    t('zona.otra.dias'),    t('zona.otra.minimo')],
 ];
 
 require __DIR__ . '/includes/encabezado.php';
@@ -54,9 +54,9 @@ require __DIR__ . '/includes/encabezado.php';
         <!-- ========== ENCABEZADO DE LA PÁGINA ========== -->
         <section class="banner">
             <div class="contenedor">
-                <p class="migas"><a href="index.php">Inicio</a> › Productos y servicios</p>
-                <h1>Productos y servicios</h1>
-                <p>Huevo fresco en distintos tamaños y presentaciones, con entrega a domicilio y precios especiales para mayoreo.</p>
+                <p class="migas"><a href="index.php"><?= e(t('migas.inicio')) ?></a> › <?= e(t('productos.titulo')) ?></p>
+                <h1><?= e(t('productos.titulo')) ?></h1>
+                <p><?= e(t('productos.intro')) ?></p>
             </div>
         </section>
 
@@ -64,16 +64,16 @@ require __DIR__ . '/includes/encabezado.php';
         <section class="seccion" id="catalogo">
             <div class="contenedor">
                 <div class="titulo-seccion">
-                    <p class="etiqueta">Catálogo</p>
-                    <h2>Nuestros huevos</h2>
-                    <p>Filtra por tipo de cliente para encontrar la presentación que necesitas.
-                       <span id="contador" aria-live="polite"><?= $visibles === 1 ? '1 producto' : $visibles . ' productos' ?></span></p>
+                    <p class="etiqueta"><?= e(t('productos.catalogo')) ?></p>
+                    <h2><?= e(t('productos.nuestros')) ?></h2>
+                    <p><?= e(t('productos.filtra')) ?>
+                       <span id="contador" aria-live="polite"><?= e($visibles === 1 ? t('productos.uno') : t('productos.varios', ['n' => $visibles])) ?></span></p>
                 </div>
 
                 <!-- HU 05: botones de filtro (las categorías vienen de la BD) -->
-                <div class="filtros" role="group" aria-label="Filtrar por tipo de cliente">
+                <div class="filtros" role="group" aria-label="<?= e(t('productos.filtrar_aria')) ?>">
                     <a href="productos.php#catalogo" class="filtro<?= $filtroActivo === 'todos' ? ' activo' : '' ?>"
-                       data-filtro="todos" aria-pressed="<?= $filtroActivo === 'todos' ? 'true' : 'false' ?>" role="button">Todos</a>
+                       data-filtro="todos" aria-pressed="<?= $filtroActivo === 'todos' ? 'true' : 'false' ?>" role="button"><?= e(t('filtro.todos')) ?></a>
                     <?php foreach ($categorias as $categoria): ?>
                         <?php $activo = $filtroActivo === $categoria['codigo']; ?>
                         <a href="productos.php?categoria=<?= e($categoria['codigo']) ?>#catalogo" class="filtro<?= $activo ? ' activo' : '' ?>"
@@ -100,24 +100,28 @@ require __DIR__ . '/includes/encabezado.php';
                             <p class="producto-desc"><?= e($producto['descripcion']) ?></p>
                             <!-- HU 04 / Escenario 2: especificaciones -->
                             <ul class="especificaciones">
-                                <li><strong>Presentación:</strong> <?= e($producto['presentacion']) ?></li>
-                                <li><strong>Peso aprox.:</strong> <?= e($producto['peso_aproximado']) ?></li>
-                                <li><strong>Uso:</strong> <?= e($producto['uso_recomendado']) ?></li>
+                                <li><strong><?= e(t('productos.presentacion')) ?></strong> <?= e($producto['presentacion']) ?></li>
+                                <li><strong><?= e(t('productos.peso')) ?></strong> <?= e($producto['peso_aproximado']) ?></li>
+                                <li><strong><?= e(t('productos.uso')) ?></strong> <?= e($producto['uso_recomendado']) ?></li>
                             </ul>
                             <?php if ($producto['precio'] !== null): ?>
                                 <p class="precio"><?= formatoPrecio($producto['precio']) ?>
-                                    <small>por <?= e($producto['unidad_precio']) ?> (precio de ejemplo)</small></p>
+                                    <small><?= e(t('por')) ?> <?= e($producto['unidad_precio']) ?> <?= e(t('nota.precio_ejemplo')) ?></small></p>
                             <?php else: ?>
-                                <p class="precio">Cotizar <small>según volumen y frecuencia</small></p>
+                                <p class="precio"><?= e(t('productos.cotizar')) ?> <small><?= e(t('productos.segun')) ?></small></p>
                             <?php endif; ?>
                             <a href="<?= e($enlace) ?>" class="btn btn-verde btn-bloque"><?= e($producto['texto_boton']) ?></a>
+                            <?php if ($producto['precio'] !== null && !esAdmin()): ?>
+                                <!-- Pedido en línea: pide iniciar sesión si hace falta -->
+                                <a href="pedido.php?producto=<?= (int) $producto['id_producto'] ?>" class="btn btn-borde btn-bloque btn-comprar"><?= e(t('productos.comprar')) ?></a>
+                            <?php endif; ?>
                         </div>
                     </article>
                     <?php endforeach; ?>
                 </div>
 
                 <!-- HU 04 / Escenario 3 -->
-                <p class="nota">Los precios y pesos son de ejemplo y deben ser confirmados por la empresa.</p>
+                <p class="nota"><?= e(t('productos.nota')) ?></p>
             </div>
         </section>
 
@@ -125,8 +129,8 @@ require __DIR__ . '/includes/encabezado.php';
         <section class="seccion seccion-beige" id="servicios">
             <div class="contenedor">
                 <div class="titulo-seccion">
-                    <p class="etiqueta">Servicios</p>
-                    <h2>Más que huevos: un servicio completo</h2>
+                    <p class="etiqueta"><?= e(t('productos.servicios')) ?></p>
+                    <h2><?= e(t('productos.completo')) ?></h2>
                 </div>
                 <div class="grid-2">
                     <?php foreach ($servicios as $servicio): ?>
@@ -144,39 +148,39 @@ require __DIR__ . '/includes/encabezado.php';
         <section class="seccion" id="zonas">
             <div class="contenedor">
                 <div class="titulo-seccion">
-                    <p class="etiqueta">Cobertura</p>
-                    <h2>Zonas de entrega</h2>
-                    <p>Revisa los días de ruta y el pedido mínimo de tu zona.</p>
+                    <p class="etiqueta"><?= e(t('productos.cobertura')) ?></p>
+                    <h2><?= e(t('productos.zonas')) ?></h2>
+                    <p><?= e(t('productos.revisa')) ?></p>
                 </div>
                 <table class="tabla-zonas">
-                    <caption class="solo-lectores">Zonas de entrega, días de ruta y pedido mínimo</caption>
+                    <caption class="solo-lectores"><?= e(t('productos.zonas_caption')) ?></caption>
                     <thead>
                         <tr>
-                            <th scope="col">Zona</th>
-                            <th scope="col">Días de ruta</th>
-                            <th scope="col">Pedido mínimo</th>
+                            <th scope="col"><?= e(t('productos.zona')) ?></th>
+                            <th scope="col"><?= e(t('productos.dias')) ?></th>
+                            <th scope="col"><?= e(t('productos.minimo')) ?></th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php foreach ($zonas as [$zona, $dias, $minimo]): ?>
                         <tr>
-                            <th scope="row" data-titulo="Zona"><?= e($zona) ?></th>
-                            <td data-titulo="Días de ruta"><?= e($dias) ?></td>
-                            <td data-titulo="Pedido mínimo"><?= e($minimo) ?></td>
+                            <th scope="row" data-titulo="<?= e(t('productos.zona')) ?>"><?= e($zona) ?></th>
+                            <td data-titulo="<?= e(t('productos.dias')) ?>"><?= e($dias) ?></td>
+                            <td data-titulo="<?= e(t('productos.minimo')) ?>"><?= e($minimo) ?></td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>
                 </table>
-                <p class="nota">¿Tu zona no aparece? <a href="contacto.php?tipo=cobertura">Consúltanos la cobertura</a> y coordinamos la entrega.</p>
+                <p class="nota"><?= e(t('productos.no_aparece')) ?> <a href="contacto.php?tipo=cobertura"><?= e(t('productos.consulta')) ?></a> <?= e(t('productos.coordinamos')) ?></p>
             </div>
         </section>
 
         <!-- ========== LLAMADO A LA ACCIÓN (HU 07 / Escenario 2) ========== -->
         <section class="cta">
             <div class="contenedor">
-                <h2>¿No encuentras lo que buscas?</h2>
-                <p>Escríbenos y armamos una propuesta para tu hogar o negocio.</p>
-                <a href="contacto.php?tipo=mayoreo" class="btn btn-amarillo">Solicitar cotización</a>
+                <h2><?= e(t('productos.cta.titulo')) ?></h2>
+                <p><?= e(t('productos.cta.texto')) ?></p>
+                <a href="contacto.php?tipo=mayoreo" class="btn btn-amarillo"><?= e(t('inicio.cotizar')) ?></a>
             </div>
         </section>
 <?php require __DIR__ . '/includes/pie.php'; ?>
