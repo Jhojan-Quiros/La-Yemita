@@ -223,7 +223,6 @@ return [
     'login.boton'        => 'Ingresar',
     'login.sin_cuenta'   => '¿No tienes cuenta?',
     'login.crear'        => 'Crea una aquí',
-    'login.prueba'       => 'Cuentas de prueba: admin@layemita.cr / Admin123! (administrador) y cliente@correo.com / Cliente123! (cliente).',
     'login.bienvenida'   => '¡Hola, {nombre}! Iniciaste sesión.',
     'login.salida'       => 'Cerraste la sesión.',
     'registro.titulo'    => 'Crear cuenta',

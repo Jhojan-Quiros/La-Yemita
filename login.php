@@ -84,7 +84,6 @@ require __DIR__ . '/includes/encabezado.php';
 
                     <p class="ayuda-form"><?= e(t('login.sin_cuenta')) ?>
                         <a href="registro.php<?= $volver ? '?volver=' . e(urlencode($volver)) : '' ?>"><?= e(t('login.crear')) ?></a></p>
-                    <p class="nota"><?= e(t('login.prueba')) ?></p>
                 </div>
             </div>
         </section>
