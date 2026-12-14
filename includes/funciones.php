@@ -474,6 +474,16 @@ function cambiarEstadoPedido(int $idPedido, string $estado): bool
     return $consulta->rowCount() > 0;
 }
 
+// Cantidad de pedidos por estado (filtros del panel)
+function contarPedidosPorEstado(): array
+{
+    $conteo = array_fill_keys(ESTADOS_PEDIDO, 0);
+    foreach (obtenerConexion()->query('SELECT estado, COUNT(*) AS n FROM pedidos GROUP BY estado') as $fila) {
+        $conteo[$fila['estado']] = (int) $fila['n'];
+    }
+    return $conteo;
+}
+
 // Cifras del panel del administrador
 function obtenerResumen(): array
 {

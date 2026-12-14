@@ -39,11 +39,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $resumen  = ['pendientes' => 0, 'nuevos' => 0, 'ventas' => 0, 'clientes' => 0];
+$conteo   = array_fill_keys(ESTADOS_PEDIDO, 0);
 $pedidos  = [];
 $detalles = [];
 $mensajes = [];
 try {
     $resumen = obtenerResumen();
+    $conteo  = contarPedidosPorEstado();
     if ($seccion === 'pedidos') {
         $pedidos  = obtenerPedidos(null, $filtroEstado);
         $detalles = obtenerDetalles(array_column($pedidos, 'id_pedido'));
@@ -54,124 +56,156 @@ try {
     $errorBD = true;
 }
 
+// Tarjetas de cifras: valor, texto, tono e ícono (trazo SVG)
+$cifras = [
+    [$resumen['pendientes'],               t('admin.pendientes'), 'amarillo', 'M6 2h12v20l-6-4-6 4z'],
+    [$resumen['nuevos'],                   t('admin.nuevos'),     'azul',     'M4 4h16v12H8l-4 4z'],
+    [formatoPrecio($resumen['ventas']),    t('admin.ventas'),     'verde',    'M3 17l6-6 4 4 8-8M15 7h6v6'],
+    [$resumen['clientes'],                 t('admin.clientes'),   'beige',    'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c1-4 4-6 7-6s6 2 7 6M17 11a3 3 0 1 0 0-6M22 21c-.5-3-2-4.5-4-5.3'],
+];
+
+$enlaceFiltro = fn (?string $estado) => 'admin.php?seccion=pedidos' . ($estado ? '&estado=' . $estado : '');
+$accionForm   = 'admin.php?seccion=' . $seccion . ($filtroEstado ? '&estado=' . $filtroEstado : '');
+
 require __DIR__ . '/includes/encabezado.php';
 ?>
-        <section class="banner">
+        <section class="seccion panel">
             <div class="contenedor">
-                <p class="migas"><a href="index.php"><?= e(t('migas.inicio')) ?></a> › <?= e(t('admin.titulo')) ?></p>
-                <h1><?= e(t('admin.titulo')) ?></h1>
-                <p><?= e(t('admin.intro')) ?></p>
-            </div>
-        </section>
-
-        <section class="seccion">
-            <div class="contenedor">
-                <!-- Cifras generales -->
-                <div class="grid-4 resumen">
-                    <div class="tarjeta cifra"><strong><?= $resumen['pendientes'] ?></strong><span><?= e(t('admin.pendientes')) ?></span></div>
-                    <div class="tarjeta cifra"><strong><?= $resumen['nuevos'] ?></strong><span><?= e(t('admin.nuevos')) ?></span></div>
-                    <div class="tarjeta cifra"><strong><?= formatoPrecio($resumen['ventas']) ?></strong><span><?= e(t('admin.ventas')) ?></span></div>
-                    <div class="tarjeta cifra"><strong><?= $resumen['clientes'] ?></strong><span><?= e(t('admin.clientes')) ?></span></div>
+                <!-- Encabezado del panel con pestañas -->
+                <div class="panel-cabeza">
+                    <div>
+                        <p class="etiqueta etiqueta-verde"><?= e(t('admin.solo')) ?></p>
+                        <h1><?= e(t('admin.titulo')) ?></h1>
+                        <p><?= e($resumen['pendientes'] === 1 ? t('admin.espera_uno') : t('admin.esperan', ['n' => $resumen['pendientes']])) ?></p>
+                    </div>
+                    <nav class="pestanas-panel" aria-label="<?= e(t('admin.secciones')) ?>">
+                        <a href="admin.php?seccion=pedidos" class="pestana<?= $seccion === 'pedidos' ? ' activo' : '' ?>"<?= $seccion === 'pedidos' ? ' aria-current="page"' : '' ?>>
+                            <?= e(t('admin.pedidos')) ?> <span class="insignia"><?= array_sum($conteo) ?></span>
+                        </a>
+                        <a href="admin.php?seccion=mensajes" class="pestana<?= $seccion === 'mensajes' ? ' activo' : '' ?>"<?= $seccion === 'mensajes' ? ' aria-current="page"' : '' ?>>
+                            <?= e(t('admin.mensajes')) ?> <?php if ($resumen['nuevos'] > 0): ?><span class="insignia insignia-amarilla"><?= $resumen['nuevos'] ?></span><?php endif; ?>
+                        </a>
+                    </nav>
                 </div>
 
-                <!-- Pestañas -->
-                <div class="filtros pestanas">
-                    <a href="admin.php?seccion=pedidos" class="filtro<?= $seccion === 'pedidos' ? ' activo' : '' ?>"<?= $seccion === 'pedidos' ? ' aria-current="page"' : '' ?>><?= e(t('admin.pedidos')) ?></a>
-                    <a href="admin.php?seccion=mensajes" class="filtro<?= $seccion === 'mensajes' ? ' activo' : '' ?>"<?= $seccion === 'mensajes' ? ' aria-current="page"' : '' ?>><?= e(t('admin.mensajes')) ?></a>
+                <!-- Cifras generales -->
+                <div class="cifras-panel">
+                    <?php foreach ($cifras as [$valor, $texto, $tono, $trazo]): ?>
+                        <div class="cifra-panel">
+                            <span class="cifra-icono tono-<?= $tono ?>" aria-hidden="true">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="<?= $trazo ?>"></path></svg>
+                            </span>
+                            <div>
+                                <strong><?= e((string) $valor) ?></strong>
+                                <span><?= e($texto) ?></span>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
                 </div>
 
 <?php if ($seccion === 'pedidos'): ?>
-                <!-- Filtro por estado del pedido -->
-                <nav class="filtros filtros-estado" aria-label="<?= e(t('admin.filtrar_estado')) ?>">
-                    <a href="admin.php?seccion=pedidos" class="filtro<?= $filtroEstado === null ? ' activo' : '' ?>"><?= e(t('filtro.todos')) ?></a>
+                <!-- Filtro por estado, con la cantidad de pedidos de cada uno -->
+                <nav class="chips-estado" aria-label="<?= e(t('admin.filtrar_estado')) ?>">
+                    <a href="<?= e($enlaceFiltro(null)) ?>" class="chip<?= $filtroEstado === null ? ' activo' : '' ?>"<?= $filtroEstado === null ? ' aria-current="page"' : '' ?>>
+                        <?= e(t('filtro.todos')) ?> <span><?= array_sum($conteo) ?></span>
+                    </a>
                     <?php foreach (ESTADOS_PEDIDO as $estado): ?>
-                        <a href="admin.php?seccion=pedidos&amp;estado=<?= $estado ?>" class="filtro<?= $filtroEstado === $estado ? ' activo' : '' ?>"><?= e(t('estado.' . $estado)) ?></a>
+                        <a href="<?= e($enlaceFiltro($estado)) ?>" class="chip<?= $filtroEstado === $estado ? ' activo' : '' ?>"<?= $filtroEstado === $estado ? ' aria-current="page"' : '' ?>>
+                            <?= e(t('estado.' . $estado)) ?> <span><?= $conteo[$estado] ?></span>
+                        </a>
                     <?php endforeach; ?>
                 </nav>
-                <?php if (!$pedidos && !$errorBD): ?>
-                    <p class="nota"><?= e(t('admin.sin_pedidos')) ?></p>
-                <?php endif; ?>
-                <div class="lista-pedidos">
-                    <?php foreach ($pedidos as $p): ?>
-                    <article class="tarjeta pedido">
-                        <div class="pedido-encabezado">
-                            <h2><?= e(t('pedido.numero', ['id' => $p['id_pedido']])) ?></h2>
-                            <span class="estado estado-<?= e($p['estado']) ?>"><?= e(t('estado.' . $p['estado'])) ?></span>
-                        </div>
-                        <p>
-                            <strong><?= e(t('admin.cliente')) ?>:</strong> <?= e($p['cliente']) ?> · <?= e($p['correo']) ?><br>
-                            <strong><?= e(t('pedido.recibe')) ?>:</strong> <?= e($p['nombre_contacto']) ?> · <a href="tel:<?= e($p['telefono']) ?>"><?= e($p['telefono']) ?></a><br>
-                            <strong><?= e(t('admin.fecha')) ?>:</strong> <?= e(formatoFecha($p['fecha_pedido'])) ?><br>
-                            <strong><?= e(t('admin.entrega')) ?>:</strong> <?= e(t('zona.' . $p['zona_entrega'])) ?> · <?= e($p['direccion_entrega']) ?>
-                            <?php if ($p['notas']): ?><br><em><?= e($p['notas']) ?></em><?php endif; ?>
-                        </p>
-                        <table class="tabla-detalle">
-                            <caption class="solo-lectores"><?= e(t('admin.detalle')) ?></caption>
-                            <thead><tr>
-                                <th scope="col"><?= e(t('pedido.producto')) ?></th>
-                                <th scope="col"><?= e(t('pedido.cantidad')) ?></th>
-                                <th scope="col"><?= e(t('pedido.subtotal')) ?></th>
-                            </tr></thead>
-                            <tbody>
-                            <?php foreach ($detalles[$p['id_pedido']] ?? [] as $linea): ?>
-                                <tr>
-                                    <td><?= e($linea['nombre']) ?></td>
-                                    <td><?= (int) $linea['cantidad'] ?> × <?= formatoPrecio($linea['precio_unitario']) ?></td>
-                                    <td><?= formatoPrecio($linea['subtotal']) ?></td>
-                                </tr>
-                            <?php endforeach; ?>
-                            </tbody>
-                            <tfoot><tr>
-                                <th scope="row" colspan="2"><?= e(t('pedido.total')) ?></th>
-                                <td><strong><?= formatoPrecio($p['total']) ?></strong></td>
-                            </tr></tfoot>
-                        </table>
-                        <form action="admin.php?seccion=pedidos<?= $filtroEstado ? '&amp;estado=' . $filtroEstado : '' ?>" method="post" class="form-estado">
-                            <?= campoCsrf() ?>
-                            <input type="hidden" name="tipo" value="pedido">
-                            <input type="hidden" name="id" value="<?= (int) $p['id_pedido'] ?>">
-                            <label for="estado-p<?= (int) $p['id_pedido'] ?>"><?= e(t('admin.cambiar_estado')) ?></label>
-                            <select id="estado-p<?= (int) $p['id_pedido'] ?>" name="estado">
-                                <?php foreach (ESTADOS_PEDIDO as $estado): ?>
-                                    <option value="<?= $estado ?>"<?= $estado === $p['estado'] ? ' selected' : '' ?>><?= e(t('estado.' . $estado)) ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                            <button type="submit" class="btn btn-verde"><?= e(t('admin.guardar')) ?></button>
-                        </form>
-                    </article>
-                    <?php endforeach; ?>
+
+                <div class="tabla-panel-caja">
+                    <table class="tabla-panel">
+                        <caption class="solo-lectores"><?= e(t('admin.pedidos')) ?></caption>
+                        <thead>
+                            <tr>
+                                <th scope="col"><?= e(t('admin.pedido')) ?></th>
+                                <th scope="col"><?= e(t('admin.cliente')) ?></th>
+                                <th scope="col"><?= e(t('admin.entrega')) ?></th>
+                                <th scope="col"><?= e(t('pedido.total')) ?></th>
+                                <th scope="col"><?= e(t('admin.estado')) ?></th>
+                                <th scope="col"><?= e(t('admin.cambiar_estado')) ?></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        <?php foreach ($pedidos as $p): ?>
+                            <?php
+                            $id = (int) $p['id_pedido'];
+                            $lineas = array_map(
+                                fn ($l) => (int) $l['cantidad'] . ' × ' . $l['nombre'],
+                                $detalles[$id] ?? []
+                            );
+                            ?>
+                            <tr>
+                                <td>
+                                    <strong class="numero-pedido">#<?= $id ?></strong>
+                                    <span class="dato-sec"><?= e(formatoFecha($p['fecha_pedido'])) ?></span>
+                                </td>
+                                <td>
+                                    <strong><?= e($p['cliente']) ?></strong>
+                                    <span class="dato-sec"><?= e(implode(', ', $lineas)) ?></span>
+                                </td>
+                                <td>
+                                    <span><?= e($p['nombre_contacto']) ?> · <a href="tel:<?= e($p['telefono']) ?>"><?= e($p['telefono']) ?></a></span>
+                                    <span class="dato-sec"><?= e(t('zona.' . $p['zona_entrega'])) ?> · <?= e($p['direccion_entrega']) ?></span>
+                                    <?php if ($p['notas']): ?><span class="dato-sec"><em><?= e($p['notas']) ?></em></span><?php endif; ?>
+                                </td>
+                                <td><strong class="numero-pedido"><?= formatoPrecio($p['total']) ?></strong></td>
+                                <td><span class="estado estado-<?= e($p['estado']) ?>"><?= e(t('estado.' . $p['estado'])) ?></span></td>
+                                <td>
+                                    <form action="<?= e($accionForm) ?>" method="post" class="form-estado">
+                                        <?= campoCsrf() ?>
+                                        <input type="hidden" name="tipo" value="pedido">
+                                        <input type="hidden" name="id" value="<?= $id ?>">
+                                        <label class="solo-lectores" for="estado-p<?= $id ?>"><?= e(t('admin.estado_de', ['id' => $id])) ?></label>
+                                        <select id="estado-p<?= $id ?>" name="estado">
+                                            <?php foreach (ESTADOS_PEDIDO as $estado): ?>
+                                                <option value="<?= $estado ?>"<?= $estado === $p['estado'] ? ' selected' : '' ?>><?= e(t('estado.' . $estado)) ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                        <button type="submit" class="btn-guardar"><?= e(t('admin.guardar')) ?></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                    <?php if (!$pedidos && !$errorBD): ?>
+                        <p class="tabla-vacia"><?= e($filtroEstado ? t('admin.sin_estado') : t('admin.sin_pedidos')) ?></p>
+                    <?php endif; ?>
                 </div>
 <?php else: ?>
                 <?php if (!$mensajes && !$errorBD): ?>
                     <p class="nota"><?= e(t('admin.sin_mensajes')) ?></p>
                 <?php endif; ?>
-                <div class="grid-2">
+                <div class="mensajes-panel">
                     <?php foreach ($mensajes as $m): ?>
-                    <article class="tarjeta">
-                        <div class="pedido-encabezado">
-                            <span class="categoria"><?= e($m['tipo_consulta']) ?></span>
+                    <article class="mensaje-panel">
+                        <div class="mensaje-cabeza">
+                            <span class="dato-tipo"><?= e($m['tipo_consulta']) ?></span>
                             <span class="estado estado-<?= e($m['estado']) ?>"><?= e(t('estado.' . $m['estado'])) ?></span>
                         </div>
-                        <h3><?= e($m['nombre_completo']) ?></h3>
-                        <p>
-                            <?= e($m['correo']) ?><?= $m['telefono'] ? ' · ' . e($m['telefono']) : '' ?><br>
-                            <small><?= e(formatoFecha($m['fecha_envio'])) ?></small>
+                        <h2><?= e($m['nombre_completo']) ?></h2>
+                        <p class="dato-sec">
+                            <a href="mailto:<?= e($m['correo']) ?>"><?= e($m['correo']) ?></a><?= $m['telefono'] ? ' · ' . e($m['telefono']) : '' ?> · <?= e(formatoFecha($m['fecha_envio'])) ?>
                         </p>
                         <?php if ($m['producto']): ?>
-                            <p><strong><?= e(t('admin.producto')) ?></strong> <?= e($m['producto']) ?></p>
+                            <p class="dato-sec"><strong><?= e(t('admin.producto')) ?></strong> <?= e($m['producto']) ?></p>
                         <?php endif; ?>
                         <p><?= nl2br(e($m['mensaje'])) ?></p>
-                        <form action="admin.php?seccion=mensajes" method="post" class="form-estado">
+                        <form action="<?= e($accionForm) ?>" method="post" class="form-estado">
                             <?= campoCsrf() ?>
                             <input type="hidden" name="tipo" value="mensaje">
                             <input type="hidden" name="id" value="<?= (int) $m['id_mensaje'] ?>">
-                            <label for="estado-m<?= (int) $m['id_mensaje'] ?>"><?= e(t('admin.cambiar_estado')) ?></label>
+                            <label class="solo-lectores" for="estado-m<?= (int) $m['id_mensaje'] ?>"><?= e(t('admin.cambiar_estado')) ?></label>
                             <select id="estado-m<?= (int) $m['id_mensaje'] ?>" name="estado">
                                 <?php foreach (ESTADOS_MENSAJE as $estado): ?>
                                     <option value="<?= $estado ?>"<?= $estado === $m['estado'] ? ' selected' : '' ?>><?= e(t('estado.' . $estado)) ?></option>
                                 <?php endforeach; ?>
                             </select>
-                            <button type="submit" class="btn btn-verde"><?= e(t('admin.guardar')) ?></button>
+                            <button type="submit" class="btn-guardar"><?= e(t('admin.guardar')) ?></button>
                         </form>
                     </article>
                     <?php endforeach; ?>

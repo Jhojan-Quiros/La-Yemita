@@ -28,6 +28,19 @@ if ($usuario === null) {
     $menu['pedido.php'] = t('menu.pedidos');
 }
 
+// El administrador ve cuántos pedidos esperan confirmación
+$pendientesMenu = 0;
+if ($usuario !== null && $usuario['rol'] === 'admin') {
+    try {
+        $pendientesMenu = (int) obtenerConexion()->query("SELECT COUNT(*) FROM pedidos WHERE estado = 'pendiente'")->fetchColumn();
+    } catch (PDOException $ex) {
+        $pendientesMenu = 0;
+    }
+}
+
+// Iniciales para la ficha del usuario: "María Rodríguez" -> "M"
+$inicial = $usuario ? mb_strtoupper(mb_substr($usuario['nombre'], 0, 1)) : '';
+
 $aviso = tomarAviso();
 ?>
 <!DOCTYPE html>
@@ -63,19 +76,36 @@ $aviso = tomarAviso();
                         <?php
                         $clases = [];
                         if ($archivo === 'contacto.php') { $clases[] = 'menu-contacto'; }
+                        if (in_array($archivo, ['login.php', 'pedido.php', 'admin.php'], true)) { $clases[] = 'menu-cuenta'; }
                         if ($archivo === $paginaActual)  { $clases[] = 'activo'; }
                         ?>
                         <li>
-                            <a href="<?= $archivo ?>"<?= $clases ? ' class="' . implode(' ', $clases) . '"' : '' ?><?= $archivo === $paginaActual ? ' aria-current="page"' : '' ?>><?= e($texto) ?></a>
+                            <a href="<?= $archivo ?>"<?= $clases ? ' class="' . implode(' ', $clases) . '"' : '' ?><?= $archivo === $paginaActual ? ' aria-current="page"' : '' ?>>
+                                <?php if ($archivo === 'login.php'): ?>
+                                    <svg class="icono" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>
+                                <?php endif; ?>
+                                <?= e($texto) ?>
+                                <?php if ($archivo === 'admin.php' && $pendientesMenu > 0): ?>
+                                    <span class="insignia"><?= $pendientesMenu ?><span class="solo-lectores"> <?= e(t('admin.pendientes')) ?></span></span>
+                                <?php endif; ?>
+                            </a>
                         </li>
                     <?php endforeach; ?>
 
                     <?php if ($usuario !== null): ?>
-                        <!-- Cerrar sesión por POST, con token CSRF -->
-                        <li>
+                        <!-- Ficha de la sesión: inicial, nombre, rol y Salir (por POST, con token CSRF) -->
+                        <li class="ficha-usuario<?= $usuario['rol'] === 'admin' ? ' ficha-admin' : '' ?>">
+                            <span class="avatar" aria-hidden="true"><?= e($inicial) ?></span>
+                            <span class="ficha-texto">
+                                <strong><?= e($usuario['nombre']) ?></strong>
+                                <span><?= e(t('rol.' . $usuario['rol'])) ?></span>
+                            </span>
                             <form action="salir.php" method="post" class="form-salir">
                                 <?= campoCsrf() ?>
-                                <button type="submit" title="<?= e(t('menu.usuario', ['nombre' => $usuario['nombre']])) ?>"><?= e(t('menu.salir')) ?></button>
+                                <button type="submit" class="btn-salir">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"></path><path d="M10 17l-5-5 5-5"></path><path d="M5 12h11"></path></svg>
+                                    <?= e(t('menu.salir')) ?>
+                                </button>
                             </form>
                         </li>
                     <?php endif; ?>

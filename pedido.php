@@ -99,115 +99,151 @@ require __DIR__ . '/includes/encabezado.php';
 
         <section class="seccion">
             <div class="contenedor">
-                <div class="tarjeta formulario">
-                    <h2><?= e(t('pedido.nuevo')) ?></h2>
+                <?php if ($error): ?>
+                    <div class="mensaje-error" role="alert" style="display:block"><?= e($error) ?></div>
+                <?php endif; ?>
 
-                    <?php if ($error): ?>
-                        <div class="mensaje-error" role="alert" style="display:block"><?= e($error) ?></div>
-                    <?php endif; ?>
+                <form id="formPedido" class="pedido-layout" action="pedido.php" method="post" novalidate>
+                    <?= campoCsrf() ?>
 
-                    <form id="formPedido" action="pedido.php" method="post" novalidate>
-                        <?= campoCsrf() ?>
+                    <!-- Columna principal: productos y datos de entrega -->
+                    <div class="pedido-principal">
+                        <div class="pedido-intro">
+                            <h2><?= e(t('pedido.nuevo')) ?></h2>
+                            <p><?= e(t('pedido.toca_mas')) ?></p>
+                        </div>
 
-                        <table class="tabla-pedido">
-                            <caption class="solo-lectores"><?= e(t('pedido.nuevo')) ?></caption>
-                            <thead><tr>
-                                <th scope="col"><?= e(t('pedido.producto')) ?></th>
-                                <th scope="col"><?= e(t('pedido.precio')) ?></th>
-                                <th scope="col"><?= e(t('pedido.cantidad')) ?></th>
-                                <th scope="col"><?= e(t('pedido.subtotal')) ?></th>
-                            </tr></thead>
-                            <tbody>
-                            <?php $totalInicial = 0; ?>
+                        <div class="productos-pedido">
+                            <?php $totalInicial = 0; $unidadesIniciales = 0; $lineasIniciales = []; ?>
                             <?php foreach ($productos as $producto): ?>
                                 <?php
-                                $id = (int) $producto['id_producto'];
+                                $id       = (int) $producto['id_producto'];
                                 $cantidad = max(0, $datos['cantidades'][$id] ?? 0);
-                                $totalInicial += $cantidad * (float) $producto['precio'];
+                                $subtotal = $cantidad * (float) $producto['precio'];
+                                $totalInicial      += $subtotal;
+                                $unidadesIniciales += $cantidad;
+                                if ($cantidad > 0) {
+                                    $lineasIniciales[] = [$cantidad, $producto['nombre'], $subtotal];
+                                }
                                 ?>
-                                <tr class="linea" data-precio="<?= (float) $producto['precio'] ?>">
-                                    <th scope="row" data-titulo="<?= e(t('pedido.producto')) ?>">
-                                        <?= e($producto['nombre']) ?><br><small><?= e($producto['presentacion']) ?></small>
-                                    </th>
-                                    <td data-titulo="<?= e(t('pedido.precio')) ?>"><?= formatoPrecio($producto['precio']) ?></td>
-                                    <td data-titulo="<?= e(t('pedido.cantidad')) ?>">
-                                        <input type="number" class="cantidad" name="cantidad[<?= $id ?>]" min="0" max="<?= CANTIDAD_MAXIMA ?>" step="1"
+                            <article class="item-pedido<?= $cantidad > 0 ? ' activo' : '' ?>" data-precio="<?= (float) $producto['precio'] ?>" data-nombre="<?= e($producto['nombre']) ?>">
+                                <div class="item-cabeza">
+                                    <div class="item-icono" aria-hidden="true"><img src="./assets/img/<?= e($producto['imagen']) ?>" alt=""></div>
+                                    <div class="item-texto">
+                                        <span class="categoria"><?= e($producto['categoria']) ?></span>
+                                        <h3><?= e($producto['nombre']) ?></h3>
+                                        <span class="item-presentacion"><?= e($producto['presentacion']) ?></span>
+                                    </div>
+                                </div>
+                                <div class="item-pie">
+                                    <p class="item-precio"><?= formatoPrecio($producto['precio']) ?></p>
+                                    <!-- Sin JavaScript se escribe la cantidad; con jQuery funcionan − y + -->
+                                    <div class="stepper">
+                                        <button type="button" class="paso paso-menos" aria-label="<?= e(t('pedido.quitar_uno', ['producto' => $producto['nombre']])) ?>">−</button>
+                                        <input type="number" class="cantidad" name="cantidad[<?= $id ?>]" min="0" max="<?= CANTIDAD_MAXIMA ?>" step="1" inputmode="numeric"
                                                value="<?= $cantidad ?>" aria-label="<?= e(t('pedido.cantidad_de', ['producto' => $producto['nombre']])) ?>">
-                                    </td>
-                                    <td data-titulo="<?= e(t('pedido.subtotal')) ?>" class="subtotal"><?= formatoPrecio($cantidad * (float) $producto['precio']) ?></td>
-                                </tr>
+                                        <button type="button" class="paso paso-mas" aria-label="<?= e(t('pedido.agregar_uno', ['producto' => $producto['nombre']])) ?>">+</button>
+                                    </div>
+                                </div>
+                                <p class="item-subtotal"<?= $cantidad > 0 ? '' : ' hidden' ?>><?= e(t('pedido.subtotal')) ?> <span class="subtotal"><?= formatoPrecio($subtotal) ?></span></p>
+                            </article>
                             <?php endforeach; ?>
-                            </tbody>
-                            <tfoot><tr>
-                                <th scope="row" colspan="3"><?= e(t('pedido.total')) ?></th>
-                                <td><strong id="totalPedido"><?= formatoPrecio($totalInicial) ?></strong></td>
-                            </tr></tfoot>
-                        </table>
+
+                            <a class="item-cotizar" href="contacto.php?tipo=mayoreo">
+                                <strong><?= e(t('pedido.caja360')) ?></strong>
+                                <span><?= e(t('pedido.mayoreo_link')) ?></span>
+                            </a>
+                        </div>
                         <p class="error-campo" id="error-cantidades" role="alert"><?= e($errores['cantidades'] ?? '') ?></p>
-                        <p class="nota"><?= e(t('pedido.mayoreo')) ?> <a href="contacto.php?tipo=mayoreo"><?= e(t('pedido.mayoreo_link')) ?></a>.</p>
 
                         <!-- Datos de entrega: vienen de la cuenta y se pueden cambiar para este pedido -->
-                        <fieldset class="grupo-campos">
+                        <fieldset class="grupo-campos tarjeta-entrega" id="datosEntrega">
                             <legend><?= e(t('pedido.datos_entrega')) ?></legend>
                             <p class="ayuda-form"><?= e(t('pedido.datos_ayuda', ['correo' => $perfil['correo'] ?? $usuario['correo']])) ?></p>
 
-                        <div class="grid-2">
-                            <div class="campo">
-                                <label for="nombre"><?= e(t('pedido.recibe')) ?> <span aria-hidden="true">*</span></label>
-                                <input type="text" id="nombre" name="nombre" maxlength="100" autocomplete="name"
-                                       value="<?= e($datos['nombre']) ?>"
-                                       <?= isset($errores['nombre']) ? 'class="con-error" aria-invalid="true"' : '' ?> aria-describedby="error-nombre" required>
-                                <p class="error-campo" id="error-nombre"><?= e($errores['nombre'] ?? '') ?></p>
+                            <div class="grid-2">
+                                <div class="campo">
+                                    <label for="nombre"><?= e(t('pedido.recibe')) ?> <span aria-hidden="true">*</span></label>
+                                    <input type="text" id="nombre" name="nombre" maxlength="100" autocomplete="name"
+                                           value="<?= e($datos['nombre']) ?>"
+                                           <?= isset($errores['nombre']) ? 'class="con-error" aria-invalid="true"' : '' ?> aria-describedby="error-nombre" required>
+                                    <p class="error-campo" id="error-nombre"><?= e($errores['nombre'] ?? '') ?></p>
+                                </div>
+
+                                <div class="campo">
+                                    <label for="telefono"><?= e(t('campo.telefono_req')) ?> <span aria-hidden="true">*</span></label>
+                                    <input type="tel" id="telefono" name="telefono" maxlength="15" inputmode="numeric" autocomplete="tel"
+                                           placeholder="<?= e(t('campo.telefono_ph')) ?>" value="<?= e($datos['telefono']) ?>"
+                                           <?= isset($errores['telefono']) ? 'class="con-error" aria-invalid="true"' : '' ?> aria-describedby="error-telefono" required>
+                                    <p class="error-campo" id="error-telefono"><?= e($errores['telefono'] ?? '') ?></p>
+                                </div>
+
+                                <div class="campo">
+                                    <label for="zona"><?= e(t('pedido.zona')) ?> <span aria-hidden="true">*</span></label>
+                                    <select id="zona" name="zona"<?= isset($errores['zona']) ? ' class="con-error" aria-invalid="true"' : '' ?> aria-describedby="error-zona" required>
+                                        <option value=""><?= e(t('campo.tipo_opcion')) ?></option>
+                                        <?php foreach (ZONAS_ENTREGA as $zona): ?>
+                                            <option value="<?= $zona ?>"<?= $datos['zona'] === $zona ? ' selected' : '' ?>><?= e(t('zona.' . $zona)) ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <p class="error-campo" id="error-zona"><?= e($errores['zona'] ?? '') ?></p>
+                                </div>
+
+                                <div class="campo">
+                                    <label for="direccion"><?= e(t('pedido.direccion')) ?> <span aria-hidden="true">*</span></label>
+                                    <input type="text" id="direccion" name="direccion" maxlength="255" autocomplete="street-address"
+                                           placeholder="<?= e(t('pedido.direccion_ph')) ?>" value="<?= e($datos['direccion']) ?>"
+                                           <?= isset($errores['direccion']) ? 'class="con-error" aria-invalid="true"' : '' ?> aria-describedby="error-direccion" required>
+                                    <p class="error-campo" id="error-direccion"><?= e($errores['direccion'] ?? '') ?></p>
+                                </div>
                             </div>
 
                             <div class="campo">
-                                <label for="telefono"><?= e(t('campo.telefono_req')) ?> <span aria-hidden="true">*</span></label>
-                                <input type="tel" id="telefono" name="telefono" maxlength="15" inputmode="numeric" autocomplete="tel"
-                                       placeholder="<?= e(t('campo.telefono_ph')) ?>" value="<?= e($datos['telefono']) ?>"
-                                       <?= isset($errores['telefono']) ? 'class="con-error" aria-invalid="true"' : '' ?> aria-describedby="error-telefono" required>
-                                <p class="error-campo" id="error-telefono"><?= e($errores['telefono'] ?? '') ?></p>
-                            </div>
-                        </div>
-
-                        <div class="grid-2">
-                            <div class="campo">
-                                <label for="zona"><?= e(t('pedido.zona')) ?> <span aria-hidden="true">*</span></label>
-                                <select id="zona" name="zona"<?= isset($errores['zona']) ? ' class="con-error" aria-invalid="true"' : '' ?> aria-describedby="error-zona" required>
-                                    <option value=""><?= e(t('campo.tipo_opcion')) ?></option>
-                                    <?php foreach (ZONAS_ENTREGA as $zona): ?>
-                                        <option value="<?= $zona ?>"<?= $datos['zona'] === $zona ? ' selected' : '' ?>><?= e(t('zona.' . $zona)) ?></option>
-                                    <?php endforeach; ?>
-                                </select>
-                                <p class="error-campo" id="error-zona"><?= e($errores['zona'] ?? '') ?></p>
+                                <label for="notas"><?= e(t('pedido.notas')) ?></label>
+                                <textarea id="notas" name="notas" maxlength="500" placeholder="<?= e(t('pedido.notas_ph')) ?>"><?= e($datos['notas']) ?></textarea>
+                                <p class="error-campo" id="error-notas"><?= e($errores['notas'] ?? '') ?></p>
                             </div>
 
                             <div class="campo">
-                                <label for="direccion"><?= e(t('pedido.direccion')) ?> <span aria-hidden="true">*</span></label>
-                                <input type="text" id="direccion" name="direccion" maxlength="255" autocomplete="street-address"
-                                       placeholder="<?= e(t('pedido.direccion_ph')) ?>" value="<?= e($datos['direccion']) ?>"
-                                       <?= isset($errores['direccion']) ? 'class="con-error" aria-invalid="true"' : '' ?> aria-describedby="error-direccion" required>
-                                <p class="error-campo" id="error-direccion"><?= e($errores['direccion'] ?? '') ?></p>
+                                <label class="campo-check">
+                                    <input type="checkbox" name="guardar" value="1"<?= $datos['guardar'] ? ' checked' : '' ?>>
+                                    <span><?= e(t('pedido.guardar')) ?></span>
+                                </label>
                             </div>
-                        </div>
-
-                        <div class="campo">
-                            <label for="notas"><?= e(t('pedido.notas')) ?></label>
-                            <textarea id="notas" name="notas" maxlength="500" placeholder="<?= e(t('pedido.notas_ph')) ?>"><?= e($datos['notas']) ?></textarea>
-                            <p class="error-campo" id="error-notas"><?= e($errores['notas'] ?? '') ?></p>
-                        </div>
-
-                        <div class="campo">
-                            <label class="campo-check">
-                                <input type="checkbox" name="guardar" value="1"<?= $datos['guardar'] ? ' checked' : '' ?>>
-                                <span><?= e(t('pedido.guardar')) ?></span>
-                            </label>
-                        </div>
                         </fieldset>
+                    </div>
 
-                        <button type="submit" class="btn btn-verde"><?= e(t('pedido.confirmar')) ?></button>
-                        <p class="ayuda-form"><?= e(t('form.obligatorios')) ?></p>
-                    </form>
-                </div>
+                    <!-- Resumen: se actualiza con jQuery mientras el cliente elige -->
+                    <aside class="resumen-pedido" aria-labelledby="tituloResumen">
+                        <div class="resumen-cabeza">
+                            <h2 id="tituloResumen"><?= e(t('pedido.tu_pedido')) ?></h2>
+                            <span class="contador-unidades" id="unidadesPedido"><?= e($unidadesIniciales === 1 ? t('pedido.una_unidad') : t('pedido.unidades', ['n' => $unidadesIniciales])) ?></span>
+                        </div>
+                        <p class="resumen-vacio" id="resumenVacio"<?= $lineasIniciales ? ' hidden' : '' ?>><?= e(t('pedido.carrito_vacio')) ?></p>
+                        <ul class="resumen-lineas" id="resumenLineas" aria-live="polite">
+                            <?php foreach ($lineasIniciales as [$c, $nombre, $sub]): ?>
+                                <li><span><?= $c ?> × <?= e($nombre) ?></span><strong><?= formatoPrecio($sub) ?></strong></li>
+                            <?php endforeach; ?>
+                        </ul>
+                        <div class="resumen-total">
+                            <span><?= e(t('pedido.total')) ?></span>
+                            <strong id="totalPedido"><?= formatoPrecio($totalInicial) ?></strong>
+                        </div>
+                        <div class="resumen-entrega">
+                            <div class="resumen-entrega-cabeza">
+                                <strong><?= e(t('pedido.entrega')) ?></strong>
+                                <a href="#datosEntrega"><?= e(t('pedido.cambiar')) ?></a>
+                            </div>
+                            <p id="resumenEntrega">
+                                <span id="resumenRecibe"><?= e($datos['nombre']) ?><?= $datos['telefono'] !== '' ? ' · ' . e($datos['telefono']) : '' ?></span><br>
+                                <span id="resumenDireccion"><?= $datos['zona'] !== '' ? e(t('zona.' . $datos['zona'])) . ' · ' : '' ?><?= e($datos['direccion']) ?></span>
+                            </p>
+                            <span class="resumen-origen"><?= e(t('pedido.de_tu_cuenta')) ?></span>
+                        </div>
+                        <button type="submit" class="btn btn-verde btn-bloque btn-confirmar"><?= e(t('pedido.confirmar')) ?></button>
+                        <p class="resumen-nota"><?= e(t('pedido.pago')) ?></p>
+                    </aside>
+                </form>
             </div>
         </section>
 

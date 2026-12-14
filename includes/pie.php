@@ -65,6 +65,9 @@ $scriptsPagina = $scriptsPagina ?? [];
             'sinProductos' => t('error.sin_productos'),
             'direccion'    => t('error.direccion'),
             'zona'         => t('error.zona'),
+            'unaUnidad'    => t('pedido.una_unidad'),
+            'unidades'     => t('pedido.unidades'),
+            'zonas'        => array_combine(ZONAS_ENTREGA, array_map(fn ($z) => t('zona.' . $z), ZONAS_ENTREGA)),
         ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
     </script>
 
